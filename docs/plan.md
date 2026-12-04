@@ -115,7 +115,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 | 2.2 | Link `skill/` into Hermes's skills folder |
 
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
-- [ ] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
+- [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
 
 **Checkpoint 2b: capture**
 - [ ] A text, a voice message and a link each get a one-line answer and appear in the Day's Timeline (Criterion 9).
