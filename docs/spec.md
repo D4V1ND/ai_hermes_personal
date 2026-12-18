@@ -66,7 +66,9 @@ A Day with no Notes gets the answer "No Notes on 12 Nov."
 
 "That" means the Note I replied to in Telegram, or else my most recent Note. Edits apply straight away with no confirmation, and the reply shows the old and new wording:
 
-> Changed. "Land Graph" → "LangGraph". Now linked to LangGraph (also on 12 Nov).
+> Changed. "Land Graph" → "LangGraph". Now linked to LangGraph (also on 12 Nov). Removed Land Graph.
+
+The last part names any Term the edit left without Notes, which is removed.
 
 | I say | Operation | Effect |
 |---|---|---|
