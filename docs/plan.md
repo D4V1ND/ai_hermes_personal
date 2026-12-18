@@ -132,7 +132,10 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
   "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
   Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
 - [x] You confirm before Phase 3 starts. (Confirmed 18 Dec 2026.)
-- [ ] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+- [x] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+  Re-run on 18 Dec 2026 with skill 0.4.0, which holds 0.3.2's capture section unchanged: a text ("Saved. LangGraph already existed. CrewSI, new Term, lookup failed."), the link and "Model Context Protocol …" ("MCP already existed, also on 4 Dec.") and "The zentrivo framework looks promising" ("Saved. zentrivo, new Term, lookup failed."). The CrewSI and zentrivo calls each read about 8,000 extra tokens and took 11 s, so the web lookup ran.
+  Known gap until Phase 4: "Ohh sorry its CrewAI" after the CrewSI typo is saved as a new Note, and the junk Term CrewSI stays.
+  Hermes's background review rewrote its copy twice during this test (0.4.1: web warnings removed again, corrections saved as Notes, blank lines between Notes). The copy was reset to 0.4.0; the repository was not touched.
 
 ## Phase 3: `lookup`
 
@@ -140,9 +143,10 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 |---|---|
 | 3.1 | Add the lookup section to `SKILL.md`: turn "notes from 12 Nov" or "yesterday" into a date, run `day`, answer in the spec's format |
 
-**Checkpoint 3**
+**Checkpoint 3** (tested in Telegram on 18 Dec 2026, skill 0.4.0)
 - [ ] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
-- [ ] A Day without Notes answers "No Notes on …".
+  "Notes from 4 dec" and "What did I note today" returned the right Notes, Terms, descriptions, "Also on" and "Only on this Day so far." lines, and "no description yet" for Zorblax, in the right order. One difference from the spec: Hermes put a blank line between Notes. Open: blank lines or not, and whether the `**` date shows as bold in Telegram.
+- [x] A Day without Notes answers "No Notes on …". ("Notes from 1 dec" → "No Notes on 1 Dec.")
 - [ ] You confirm before Phase 4 starts.
 
 ## Phase 4: `edit`
