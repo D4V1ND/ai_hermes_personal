@@ -1,7 +1,7 @@
 ---
 name: meetup
 description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.4.0
+version: 0.4.2
 platforms: [windows]
 ---
 
@@ -66,7 +66,7 @@ When the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note
 
 3. **Reply** with the Timeline and nothing else: no intro, no summary, no sources.
    - When `notes` is empty, reply only `No Notes on <date>.`, with the date written as below: `No Notes on 12 Nov.`, `No Notes on 20 Dec 2025.`
-   - Otherwise: the date in bold on the first line. Then, for each Note in the order given, a line with its `time` and `text`, followed by one line per Term of that Note:
+   - Otherwise: the date in bold on the first line. Then, for each Note in the order given, a line with its `time` and `text`, followed by one line per Term of that Note, and one blank line between Notes:
      - `→ <name>: <description>. Also on <other_days>.` Start the description with a small letter unless its first word is a name. It must end with exactly one full stop: add one only if it has none.
      - When `other_days` is empty, write `Only on this Day so far.` in place of `Also on …`.
      - When `description` is null, write `no description yet` as the description.
@@ -78,6 +78,7 @@ When the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note
    > **12 Nov**
    > 18:42 LangGraph
    > → LangGraph: a library for building AI agents as step-by-step graphs. Also on 3 Dec.
+   >
    > 19:05 MCP for tool calling
    > → MCP: a standard way for AI models to call outside tools. Only on this Day so far.
 

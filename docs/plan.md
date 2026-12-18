@@ -144,8 +144,8 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 3.1 | Add the lookup section to `SKILL.md`: turn "notes from 12 Nov" or "yesterday" into a date, run `day`, answer in the spec's format |
 
 **Checkpoint 3** (tested in Telegram on 18 Dec 2026, skill 0.4.0)
-- [ ] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
-  "Notes from 4 dec" and "What did I note today" returned the right Notes, Terms, descriptions, "Also on" and "Only on this Day so far." lines, and "no description yet" for Zorblax, in the right order. One difference from the spec: Hermes put a blank line between Notes. Open: blank lines or not, and whether the `**` date shows as bold in Telegram.
+- [x] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
+  "Notes from 4 dec" and "What did I note today" returned the right Notes, Terms, descriptions, "Also on" and "Only on this Day so far." lines, and "no description yet" for Zorblax, in the right order. Hermes put a blank line between Notes; you chose to keep it, so the spec and skill 0.4.2 now ask for it. The `**` date is bold in Telegram: Hermes's Telegram adapter turns standard Markdown into Telegram's MarkdownV2, and the log shows no plain-text fallback for that reply.
 - [x] A Day without Notes answers "No Notes on …". ("Notes from 1 dec" → "No Notes on 1 Dec.")
 - [ ] You confirm before Phase 4 starts.
 
