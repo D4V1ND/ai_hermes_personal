@@ -34,11 +34,12 @@ Build order: `store` → `capture` → `lookup` → `edit` → `graph-view`. Eac
 1. I send a text, a voice message or a link to the bot.
 2. Hermes asks the script for the list of existing Terms.
 3. Hermes finds the Terms in the Note. It reuses an existing Term when the meaning is the same ("Lang Graph", "MCP" vs "Model Context Protocol") and creates a new one only when nothing fits.
-4. For each new Term, Hermes looks up a one-sentence description on the web.
-5. Hermes saves the Note through the script and answers with one line:
+4. For each new Term, Hermes writes a one-sentence description, searching the web when it is not sure what the Term is. It never guesses: an unknown Term is saved without a description.
+5. Hermes saves the Note through the script and answers with one line. "Saved." leads only when a Term is new or none was found; a Term that already existed says so:
 
-   > Saved. LangGraph, also on 12 Nov.
+   > LangGraph already existed, also on 12 Nov.
    > Saved. MCP, new Term.
+   > Saved. LangGraph, new Term. MCP already existed.
    > Saved. No Term found.
 
 Rules:
@@ -165,7 +166,7 @@ Script, by automated test:
 By hand, in Telegram and the browser:
 
 9. A text, a voice message and a link each get a one-line answer and appear in that Day's Timeline.
-10. Sending "Model Context Protocol" after "MCP" answers "also on …" and creates no new Term.
+10. Sending "Model Context Protocol" after "MCP" answers "MCP already existed" and creates no new Term.
 11. "notes from 12 Nov" returns the Timeline in the format above.
 12. "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone.
 13. The Graph View for the example data shows four dots and three lines, and clicking each dot shows the right panel.

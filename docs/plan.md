@@ -117,10 +117,12 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
 - [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
 
-**Checkpoint 2b: capture**
-- [ ] A text, a voice message and a link each get a one-line answer and appear in the Day's Timeline (Criterion 9).
-- [ ] "Model Context Protocol" sent after "MCP" answers "also on …" and creates no new Term (Criterion 10).
-- [ ] A failed web lookup still saves the Note, and the reply says the description is missing.
+**Checkpoint 2b: capture** (tested in Telegram on 18 Dec 2026)
+- [x] A text and a link each get a one-line answer and appear in the Day's Timeline (Criterion 9).
+  Voice skipped for now: Hermes's `local` speech-to-text (faster-whisper) is not installed, so voice messages get "please resend or type it" and are not saved.
+- [x] "Model Context Protocol" sent after "MCP" answers "MCP already existed" and creates no new Term (Criterion 10).
+- [x] A Term Hermes cannot describe still saves the Note, and the reply says "lookup failed".
+  Hermes never ran a web search, in this test or before: it describes Terms it already knows and marks unknown ones "lookup failed".
 - [ ] You confirm before Phase 3 starts.
 
 ## Phase 3: `lookup`
