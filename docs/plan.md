@@ -121,8 +121,9 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 - [x] A text and a link each get a one-line answer and appear in the Day's Timeline (Criterion 9).
   Voice skipped for now: Hermes's `local` speech-to-text (faster-whisper) is not installed, so voice messages get "please resend or type it" and are not saved.
 - [x] "Model Context Protocol" sent after "MCP" answers "MCP already existed" and creates no new Term (Criterion 10).
-- [ ] A failed web lookup still saves the Note, and the reply says the description is missing.
-  **Not passed:** Hermes never ran a web search, in this test or before. It describes Terms it already knows and marks unknown ones "lookup failed" without searching. The save and the reply work; the web lookup itself does not happen yet.
+- [x] A failed web lookup still saves the Note, and the reply says the description is missing.
+  "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
+  Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
 - [ ] You confirm before Phase 3 starts.
 
 ## Phase 3: `lookup`
