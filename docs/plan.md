@@ -121,8 +121,8 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 - [x] A text and a link each get a one-line answer and appear in the Day's Timeline (Criterion 9).
   Voice skipped for now: Hermes's `local` speech-to-text (faster-whisper) is not installed, so voice messages get "please resend or type it" and are not saved.
 - [x] "Model Context Protocol" sent after "MCP" answers "MCP already existed" and creates no new Term (Criterion 10).
-- [x] A Term Hermes cannot describe still saves the Note, and the reply says "lookup failed".
-  Hermes never ran a web search, in this test or before: it describes Terms it already knows and marks unknown ones "lookup failed".
+- [ ] A failed web lookup still saves the Note, and the reply says the description is missing.
+  **Not passed:** Hermes never ran a web search, in this test or before. It describes Terms it already knows and marks unknown ones "lookup failed" without searching. The save and the reply work; the web lookup itself does not happen yet.
 - [ ] You confirm before Phase 3 starts.
 
 ## Phase 3: `lookup`
