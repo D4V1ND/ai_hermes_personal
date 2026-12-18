@@ -124,7 +124,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 - [x] A failed web lookup still saves the Note, and the reply says the description is missing.
   "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
   Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
-- [ ] You confirm before Phase 3 starts.
+- [x] You confirm before Phase 3 starts. (Confirmed 18 Dec 2026.)
 
 ## Phase 3: `lookup`
 
