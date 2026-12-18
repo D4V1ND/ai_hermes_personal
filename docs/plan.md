@@ -112,7 +112,14 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 | Task | Work |
 |---|---|
 | 2.1 | Read the Hermes skill documentation again, then write `skill/SKILL.md` with the capture section only |
-| 2.2 | Link `skill/` into Hermes's skills folder |
+| 2.2 | Copy `skill/` into Hermes's skills folder |
+
+Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written. After every change to `skill/`, refresh the copy, and before every Telegram test check that Hermes has not edited it:
+
+```powershell
+robocopy skill "$env:LOCALAPPDATA\hermes\skills\meetup" /MIR /XD __pycache__
+git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL.md"
+```
 
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
 - [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
@@ -125,6 +132,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
   "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
   Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
 - [x] You confirm before Phase 3 starts. (Confirmed 18 Dec 2026.)
+- [ ] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
 
 ## Phase 3: `lookup`
 

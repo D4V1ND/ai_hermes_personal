@@ -1,7 +1,7 @@
 ---
 name: meetup
 description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.3.1
+version: 0.3.2
 platforms: [windows]
 ---
 
@@ -15,7 +15,7 @@ Wrap every value in single quotes. Inside a value, write an apostrophe as `'\''`
 
 If the script stops with an error, tell the user the error text exactly. Do not work around it.
 
-**Web lookups.** Use the built-in web search exposed in the current session; choose the tool from its current schema, not assumptions about a backend or tool name. Complete required lookups before `save`. Report `lookup failed` only after an actual unsuccessful lookup, never merely because a name is unfamiliar.
+**Web lookups** use the built-in web search you already have: just search, the way you would to answer any question. It is not a function you need to find, and there is no `web.run` here. Do not look for it with `tool_search`, do not call `web_search` from `execute_code`, do not fetch pages with the terminal, and do not use `web_extract` or the browser. All of those fail here. Complete required lookups before `save`. Report `lookup failed` only after an actual unsuccessful lookup, never merely because a name is unfamiliar.
 
 ## Capture a Note
 
