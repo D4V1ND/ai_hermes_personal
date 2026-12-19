@@ -100,7 +100,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 **Your setup (can start today, alongside Phase 1):**
 
 1. Install Hermes on Windows and connect the Telegram bot.
-2. Select the `local` voice transcription provider. This answers the spec's second open setup question.
+2. Select the `local` voice transcription provider. This answers the spec's second open setup question. Done on 19 Dec 2026: `hermes pm install --extra stt-whisper`, `hermes config set stt.provider local`, then `hermes gateway restart`.
 3. Set `drop_pending_on_cold_boot` to `false` (ADR 0002), so Notes sent while the PC is off are not lost.
 4. Set the data folder once:
    ```powershell
@@ -198,10 +198,20 @@ Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026
 
 ## Final checkpoint: first version done
 
-- [ ] All 13 Success Criteria hold on your Windows PC.
-- [ ] The two open setup questions in the spec are answered and written into the spec.
-- [ ] No Notes, database, keys or tokens are in the repository.
-- [ ] You decide whether to merge `first-version` into `main` and push.
+- [x] All 13 Success Criteria hold on your Windows PC. Checked on 19 Dec 2026, with skill 0.5.4 and 32 tests.
+  - Criteria 1 to 8 pass as automated tests. An independent audit opened each test and confirmed that it asserts the criterion's exact wording. For Criterion 4, the audit found that a corrected text was gone from every query but could stay as raw bytes in the database file. `meetup.py` now turns on SQLite's `secure_delete`, and a new test reads the raw file. Edits made before this fix can still leave old bytes in the file.
+  - Criterion 9, voice: local speech-to-text was installed with `hermes pm install --extra stt-whisper`, `stt.provider` was set to `local` and the gateway was restarted. The first voice test was saved as a text Note with the quote marks kept, because Hermes hands a transcript over as `"<transcript>"` and nothing else. Skill 0.5.3 saves it as `voice`, without the quotes. The retest "Identity AI makes typed agents easy." (Whisper misheard "Pydantic") was saved as a voice Note, got a one-line answer, and showed in the Timeline. Hermes tried the graphics card first and fell back to the processor by itself, because the CUDA library is missing.
+  - Criterion 10, re-run on the current skill: "Model Context Protocol is next" got `MCP already existed, also on 4 Dec and 18 Dec.`
+  - Criterion 11, re-run: "Notes from today" returned the Timeline in the spec's format, including the voice Note.
+  - Criterion 12, with real voice transcripts: three corrections each answered old → new and removed the junk Term. The first two were spoken and misheard again ("Pidentic A-R", "FIDENTIC A-I"). The typed one ended it: `Changed. "FIDENTIC A-I" → "Pydantic AI". Now linked to Pydantic AI (new Term). Removed FIDENTIC A-I.` Whisper's `base` model struggles with this name, so names like it are easier to correct by typing.
+  - Deleting by Reply on a voice message worked, but the reply carries the audio, not its text. The agent spent 139 s working out how to transcribe it and downloaded a second speech model. Skill 0.5.4 gives it one command that uses Hermes's own model (about 3 s); that path has not run live yet.
+  - In the same turn, Hermes's agent tried to rewrite the skill. The read-only lock refused, which is the first live test of the lock.
+  - Criterion 13 was checked in Checkpoint 5.
+- [x] The two open setup questions in the spec are answered and written into the spec: the skills folder and `stt.provider`.
+- [x] No Notes, database, keys or tokens are in the repository. An audit checked all commits on every branch, including GitHub's, plus the PR descriptions. No database file, key, token, chat id or Windows user id was ever committed.
+  - The repository is public. The plan quotes the test messages you sent as evidence, and so do some PR descriptions. You chose to keep them, because they are made-up test sentences.
+  - The skill's correct and delete examples used a real Note's text and id. Skill 0.5.2 uses a made-up one, so a copied example cannot touch real data.
+- [ ] You decide whether to merge into `main`. PRs #4, #6 and #7 were merged into their stacked branches (`capture`, `lookup`, `edit`), so `main` still lacks Phases 3 to 5. The final checkpoint PR brings all of it to `main`.
 
 ## Not in this plan
 
