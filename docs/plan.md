@@ -2,9 +2,9 @@
 
 ## Context
 
-The [spec](spec.md) is finished and committed on branch `first-version` (commit `c6ba299`). No code exists yet. This plan rolls the spec out in **five phases, one per part of the spec, in the spec's build order**. Every phase ends at a **checkpoint**: a fixed list of things that must be true before the next phase starts. Work stops at each checkpoint until you confirm it.
+The [spec](spec.md) was finished and committed on branch `first-version` (commit `c6ba299`) before any code existed. Phases 1 to 5 roll it out, **one per part of the spec, in the spec's build order**. Phase 6, added on 19 Dec 2026, moves the finished version to the VPS. Every phase ends at a **checkpoint**: a fixed list of things that must be true before the next phase starts. Work stops at each checkpoint until you confirm it.
 
-Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEXT.md`. "Criterion 1" to "Criterion 13" are the Success Criteria in the spec.
+Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEXT.md`. "Criterion 1" to "Criterion 15" are the Success Criteria in the spec.
 
 ## Overview
 
@@ -16,6 +16,7 @@ Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEX
 | 3 | `lookup` | Claude, you try it | Criterion 11 holds in Telegram |
 | 4 | `edit` | Claude, you try it | Criterion 12 holds in Telegram |
 | 5 | `graph-view` | Claude, you look at it | Criterion 13 holds in the browser |
+| 6 | `vps` | Claude over SSH; you type sudo and sign in where needed | Criteria 1 to 12, 14 and 15 hold on the VPS |
 
 Phase 5 only needs Phase 1. If your Hermes setup is not ready when Phase 1 ends, Phase 5 moves forward and Phases 2 to 4 follow after it.
 
@@ -25,7 +26,7 @@ Phase 5 only needs Phase 1. If your Hermes setup is not ready when Phase 1 ends,
 2. **The real Graph View keeps what the example shows (legend, counts, click panel) around a 3D picture, in its own design.** Changed on 25 Nov 2026, after looking at what recent award-winning sites (Awwwards Sites of the Day) have in common: the page is set like a printed index. It is black and white plus one colour (orange for a Day; a Term is the text colour), with very large type against small monospace labels, a catalogue number for every dot, and the selected name printed large behind the picture. The page opens on the Index, a list of every Day and Term. It drops the two parts that only explain the example: the "Send a new Note" button and the "What is stored behind the picture" table.
 3. **"Inside this repository" is checked as "inside any git repository".** The script walks up from the data folder and refuses if it finds a `.git` folder. This still works after `skill/` is copied into Hermes's skills folder.
 4. **Term names ignore upper and lower case**, so "langgraph" cannot become a second Term next to "LangGraph". Deciding that "Lang Graph" means LangGraph stays Hermes's job, as the spec says.
-5. **The Graph View looks like a real galaxy.** Changed on 18 Dec 2026. This replaces the look in Decision 2 (the printed index) and keeps the rest of it: the Index, legend, counts, click panel, catalogue numbers and layout. The dots sit inside a spiral galaxy that turns and comes closer together with them. The galaxy is a model drawn by the page itself (about 10,000 stars and 800 soft clouds, placed once and drawn again on every frame), not a photo, so the page still needs no picture file. What makes it read as real is copied from telescope pictures such as Hubble's Whirlpool Galaxy: a cream core of old stars, two blue arms strung with star clusters and pink gas clouds, dark dust along the inner side of each arm, far more faint stars than bright ones, and four thin needles of light on the brightest stars. Two more references, picked from a board of 16 real designs, set the rest: the galaxy graph of the Obsidian plugin Vault Orrery (138 upvotes on r/ObsidianMD) and "The Network Behind the Cosmic Web" by Kim Albrecht (Bronze, Information is Beautiful Awards 2016). The dots and lines are drawn as part of that sky, not laid over it (this part was restyled with the Codex CLI, model GPT-6.3-Astra). A Day is a white-hot star with a gold bloom and needles and is no longer orange; it grows with its number of Notes. A Term is a smaller star, tinted from ice blue to violet so that not every Term looks the same (the tint has no meaning); it grows with the number of Days it came up on. A line is a thin curve of light that runs from the gold of its Day to the blue of its Term and fades in the middle. The library's own balls stay in place, invisible, only so that a click or the pointer still hits a dot. The dots are drawn gently toward the galaxy's disc and stay out of its bright core, where a name could not be read; the picture starts seen from above at an angle. The name tags are plain glowing text; a tag's frame only shows when it is pointed at, focused or selected, and a tag moves above its dot when there is no room under it. The counts and panel are set like an instrument: small monospace labels, hairlines and corner marks. The large name printed behind the picture is gone. The light theme is the same sky as a printed star chart: the galaxy's stars as ink points on paper, Days in ochre, no glow. Movement stays calm: the picture turns slowly until touched, and light runs only along the lines of the selected dot. The spec's Graph View section still names the old colours; it gets updated once branch `capture` is merged, because that branch edits the spec.
+5. **The Graph View looks like a real galaxy.** Changed on 18 Dec 2026. This replaces the look in Decision 2 (the printed index) and keeps the rest of it: the Index, legend, counts, click panel, catalogue numbers and layout. The dots sit inside a spiral galaxy that turns and comes closer together with them. The galaxy is a model drawn by the page itself (about 10,000 stars and 800 soft clouds, placed once and drawn again on every frame), not a photo, so the page still needs no picture file. What makes it read as real is copied from telescope pictures such as Hubble's Whirlpool Galaxy: a cream core of old stars, two blue arms strung with star clusters and pink gas clouds, dark dust along the inner side of each arm, far more faint stars than bright ones, and four thin needles of light on the brightest stars. Two more references, picked from a board of 16 real designs, set the rest: the galaxy graph of the Obsidian plugin Vault Orrery (138 upvotes on r/ObsidianMD) and "The Network Behind the Cosmic Web" by Kim Albrecht (Bronze, Information is Beautiful Awards 2016). The dots and lines are drawn as part of that sky, not laid over it (this part was restyled with the Codex CLI, model GPT-6.3-Astra). A Day is a white-hot star with a gold bloom and needles and is no longer orange; it grows with its number of Notes. A Term is a smaller star, tinted from ice blue to violet so that not every Term looks the same (the tint has no meaning); it grows with the number of Days it came up on. A line is a thin curve of light that runs from the gold of its Day to the blue of its Term and fades in the middle. The library's own balls stay in place, invisible, only so that a click or the pointer still hits a dot. The dots are drawn gently toward the galaxy's disc and stay out of its bright core, where a name could not be read; the picture starts seen from above at an angle. The name tags are plain glowing text; a tag's frame only shows when it is pointed at, focused or selected, and a tag moves above its dot when there is no room under it. The counts and panel are set like an instrument: small monospace labels, hairlines and corner marks. The large name printed behind the picture is gone. The light theme is the same sky as a printed star chart: the galaxy's stars as ink points on paper, Days in ochre, no glow. Movement stays calm: the picture turns slowly until touched, and light runs only along the lines of the selected dot. The spec's Graph View section was updated to match on 19 Dec 2026.
 
 ## The script's commands
 
@@ -43,6 +44,8 @@ This is the contract between Hermes and `meetup.py`. Every command prints JSON. 
 | `merge A B [--keep NAME]` | Makes two Terms one. The older keeps its name unless `--keep` says otherwise | 1 |
 | `delete NOTE_ID` | Removes a Note | 1 |
 | `graph` | Writes `graph.html` into the data folder | 5 |
+| `link` | Returns the Graph View's secret link | 6 |
+| `new-link` | Gives the Graph View a new secret link; the old one stops working | 6 |
 
 `--at` sets the save time by hand. It exists so the example data (Notes on 12 Nov and 3 Dec) can be loaded for Criterion 13.
 
@@ -57,7 +60,7 @@ skill/SKILL.md                      instructions for Hermes
 tests/test_meetup.py                one test per rule
 ```
 
-The database (`meetup.db`) and `graph.html` live in the folder named by `$env:MEETUP_DATA`, never in the repository.
+The database (`meetup.db`) and `graph.html` live in the folder named by `$env:MEETUP_DATA`, never in the repository. On the VPS, `MEETUP_DATA` is set in Hermes's `.env`, and the published copy of the page lives in its `site/` subfolder.
 
 ---
 
@@ -100,7 +103,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 **Your setup (can start today, alongside Phase 1):**
 
 1. Install Hermes on Windows and connect the Telegram bot.
-2. Select the `local` voice transcription provider. This answers the spec's second open setup question.
+2. Select the `local` voice transcription provider. This answers the spec's second open setup question. Done on 19 Dec 2026: `hermes pm install --extra stt-whisper`, `hermes config set stt.provider local`, then `hermes gateway restart`.
 3. Set `drop_pending_on_cold_boot` to `false` (ADR 0002), so Notes sent while the PC is off are not lost.
 4. Set the data folder once:
    ```powershell
@@ -115,12 +118,18 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 | 2.1 | Read the Hermes skill documentation again, then write `skill/SKILL.md` with the capture section only |
 | 2.2 | Copy `skill/` into Hermes's skills folder |
 
-Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written. After every change to `skill/`, refresh the copy, and before every Telegram test check that Hermes has not edited it:
+Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written.
+
+Locked on 19 Dec 2026. The review rewrote the copy twice more (0.4.1, 0.5.1), each time dropping the web-search warnings, so the copy's files are now read-only. Hermes's file writer is refused on a read-only file and the file stays as it was; the review keeps working for Hermes's memory and its other skills. After every change to `skill/`, refresh the copy this way, and before every Telegram test check that it still matches:
 
 ```powershell
+attrib -R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 robocopy skill "$env:LOCALAPPDATA\hermes\skills\meetup" /MIR /XD __pycache__
+attrib +R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL.md"
 ```
+
+Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026). With the default `interrupt`, a message sent before Hermes finished the last one stopped that turn: its reply was lost, and a Note not yet saved could be lost too. With `queue`, each message waits for its own turn.
 
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
 - [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
@@ -133,7 +142,10 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
   "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
   Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
 - [x] You confirm before Phase 3 starts. (Confirmed 18 Dec 2026.)
-- [ ] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+- [x] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+  Re-run on 18 Dec 2026 with skill 0.4.0, which holds 0.3.2's capture section unchanged: a text ("Saved. LangGraph already existed. CrewSI, new Term, lookup failed."), the link and "Model Context Protocol …" ("MCP already existed, also on 4 Dec.") and "The zentrivo framework looks promising" ("Saved. zentrivo, new Term, lookup failed."). The CrewSI and zentrivo calls each read about 8,000 extra tokens and took 11 s, so the web lookup ran.
+  Known gap until Phase 4: "Ohh sorry its CrewAI" after the CrewSI typo is saved as a new Note, and the junk Term CrewSI stays.
+  Hermes's background review rewrote its copy twice during this test (0.4.1: web warnings removed again, corrections saved as Notes, blank lines between Notes). The copy was reset to 0.4.0; the repository was not touched.
 
 ## Phase 3: `lookup`
 
@@ -141,10 +153,11 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 |---|---|
 | 3.1 | Add the lookup section to `SKILL.md`: turn "notes from 12 Nov" or "yesterday" into a date, run `day`, answer in the spec's format |
 
-**Checkpoint 3**
-- [ ] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
-- [ ] A Day without Notes answers "No Notes on …".
-- [ ] You confirm before Phase 4 starts.
+**Checkpoint 3** (tested in Telegram on 18 Dec 2026, skill 0.4.0)
+- [x] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
+  "Notes from 4 dec" and "What did I note today" returned the right Notes, Terms, descriptions, "Also on" and "Only on this Day so far." lines, and "no description yet" for Zorblax, in the right order. Hermes put a blank line between Notes; you chose to keep it, so the spec and skill 0.4.2 now ask for it. The `**` date is bold in Telegram: Hermes's Telegram adapter turns standard Markdown into Telegram's MarkdownV2, and the log shows no plain-text fallback for that reply.
+- [x] A Day without Notes answers "No Notes on …". ("Notes from 1 dec" → "No Notes on 1 Dec.")
+- [x] You confirm before Phase 4 starts. (Confirmed 18 Dec 2026.)
 
 ## Phase 4: `edit`
 
@@ -153,9 +166,17 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 4.1 | Add the edit section to `SKILL.md`: find "that" Note with `recent`, then run `correct`, `rename`, `merge` or `delete`, and answer with old → new |
 
 **Checkpoint 4**
-- [ ] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
-- [ ] Rename, merge and delete each work once by chat.
-- [ ] You confirm before Phase 5 starts.
+- [x] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
+  Tested in Telegram on 18 and 19 Dec 2026 with skill 0.5.0. Voice is not set up yet, so the wrong transcript was typed:
+  - "Land Graph habdles agent loops well", then "That's LangGraph". Hermes had already linked Land Graph to LangGraph, so no junk Term was made. The correction saved "LangGraph habdles agent loops well": only the wrong words changed. Its reply was lost because the next message stopped the turn (busy mode was still `interrupt`, see task 2.2).
+  - Sent as a reply to "The Quorvexa toolkit looks interesting": "That's CrewAI". Reply: `Changed. "Quorvexa" → "CrewAI". Now linked to CrewAI. Removed Quorvexa.` The junk Term Quorvexa is gone.
+  - Before Telegram: nine simulated runs against example data, all right, and two spec reviews whose ten fixes are in.
+- [x] Rename, merge and delete each work once by chat.
+  - Merge: "CrewSI and CrewAI are the same, keep CrewAI" gave `Merged. "CrewSI" → "CrewAI".` The 2b junk Term CrewSI is gone, and its Note now reads "We compared LangGraph and CrewAI".
+  - Rename: "Rename zentrivo to Zentrivo" gave `Renamed. "zentrivo" → "Zentrivo". Lookup failed.` The Term and its Note text were renamed.
+  - Delete, sent as replies: `Deleted. "Ohh sorry its CrewAI".` (the 2b gap) and `Deleted. "Hi".` A first try without Telegram's Reply reached Hermes with no reply attached. Without one, "that" means the newest Note.
+  - In queue mode, two messages sent back to back each got their own reply.
+- [x] You confirm before Phase 5 starts. Confirmed 19 Dec 2026.
 
 ## Phase 5: `graph-view`
 
@@ -166,22 +187,160 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 5.3 | Load the example data with `save --at …` into a throwaway folder and generate the page |
 
 **Checkpoint 5**
-- [ ] All tests still pass.
-- [ ] The page for the example data shows four dots and three lines, and clicking each dot shows the right panel (Criterion 13).
-- [ ] The page looks right on the PC and on a phone, in the dark and the light theme. You judge this.
-- [ ] After a new Note in Telegram, the page shows it when reloaded.
+- [x] All tests still pass (31, on 19 Dec 2026, with the galaxy look from PR #5 merged onto the Phase 4 work).
+- [x] The page for the example data shows four dots and three lines, and clicking each dot shows the right panel (Criterion 13).
+  - Checked on 19 Dec 2026 in a browser. The example data was loaded with `save --at`: "LangGraph" on 12 Nov, then "MCP for tool calling" and the voice Note "Lang Graph" on 3 Dec. The counts read 02 Days, 02 Terms, 03 lines.
+  - Each of the four dots opens the right panel, whether clicked in the picture or by its name tag: the Timeline for each Day, and the description and Notes for each Term.
+  - A page with no Notes says "No Notes yet". A page built from a copy of the real data (2 Days, 5 Terms, 7 lines) is also right, and the browser showed no console errors.
+  - Two independent reviews, one against the spec and one with awkward data, led to four fixes in the page. The button's theme choice is no longer saved, so every reload follows the PC's setting again, as the spec says. A Day now keeps growing up to about 60 Notes, where before it stopped at 5. Long names wrap in the panel, and line breaks in a Note are kept.
+  - Two edge cases are left as they are, because Hermes picks the Term names. A carriage return inside a Term name breaks clicking that Term in the panel, and capitals are matched without regard to case only for A to Z, so "Über" and "über" are two Terms.
+- [x] The page looks right on the PC and on a phone, in the dark and the light theme. You judge this. You judged your own page on 19 Dec 2026, rebuilt from the real data (3 Days, 7 Terms, 9 lines), after seeing screenshots of the example data on PC and phone in both themes.
+- [x] After a new Note in Telegram, the page shows it when reloaded.
+  - On 19 Dec 2026, "RAG still beats fine-tuning for our docs" got `Saved. RAG, new Term. Fine-tuning, new Term.` The save rebuilt `graph.html` with the galaxy look from Hermes's locked copy. The page now holds 3 Days (19 Dec is new), 7 Terms and 9 lines.
+  - A first try never reached Hermes. At 11:04 its Telegram connection timed out for about a minute, and no message arrived until the second try at 11:46.
 
 ## Final checkpoint: first version done
 
-- [ ] All 13 Success Criteria hold on your Windows PC.
-- [ ] The two open setup questions in the spec are answered and written into the spec.
-- [ ] No Notes, database, keys or tokens are in the repository.
-- [ ] You decide whether to merge `first-version` into `main` and push.
+- [x] All 13 Success Criteria hold on your Windows PC. Checked on 19 Dec 2026, with skill 0.5.4 and 32 tests.
+  - Criteria 1 to 8 pass as automated tests. An independent audit opened each test and confirmed that it asserts the criterion's exact wording. For Criterion 4, the audit found that a corrected text was gone from every query but could stay as raw bytes in the database file. `meetup.py` now turns on SQLite's `secure_delete`, and a new test reads the raw file. Edits made before this fix can still leave old bytes in the file.
+  - Criterion 9, voice: local speech-to-text was installed with `hermes pm install --extra stt-whisper`, `stt.provider` was set to `local` and the gateway was restarted. The first voice test was saved as a text Note with the quote marks kept, because Hermes hands a transcript over as `"<transcript>"` and nothing else. Skill 0.5.3 saves it as `voice`, without the quotes. The retest "Identity AI makes typed agents easy." (Whisper misheard "Pydantic") was saved as a voice Note, got a one-line answer, and showed in the Timeline. Hermes tried the graphics card first and fell back to the processor by itself, because the CUDA library is missing.
+  - Criterion 10, re-run on the current skill: "Model Context Protocol is next" got `MCP already existed, also on 4 Dec and 18 Dec.`
+  - Criterion 11, re-run: "Notes from today" returned the Timeline in the spec's format, including the voice Note.
+  - Criterion 12, with real voice transcripts: three corrections each answered old → new and removed the junk Term. The first two were spoken and misheard again ("Pidentic A-R", "FIDENTIC A-I"). The typed one ended it: `Changed. "FIDENTIC A-I" → "Pydantic AI". Now linked to Pydantic AI (new Term). Removed FIDENTIC A-I.` Whisper's `base` model struggles with this name, so names like it are easier to correct by typing.
+  - Deleting by Reply on a voice message worked, but the reply carries the audio, not its text. The agent spent 139 s working out how to transcribe it and downloaded a second speech model. Skill 0.5.4 gives it one command that uses Hermes's own model (about 3 s); that path has not run live yet.
+  - In the same turn, Hermes's agent tried to rewrite the skill. The read-only lock refused, which is the first live test of the lock.
+  - Criterion 13 was checked in Checkpoint 5.
+- [x] The two open setup questions in the spec are answered and written into the spec: the skills folder and `stt.provider`.
+- [x] No Notes, database, keys or tokens are in the repository. An audit checked all commits on every branch, including GitHub's, plus the PR descriptions. No database file, key, token, chat id or Windows user id was ever committed.
+  - The repository is public. The plan quotes the test messages you sent as evidence, and so do some PR descriptions. You chose to keep them, because they are made-up test sentences.
+  - The skill's correct and delete examples used a real Note's text and id. Skill 0.5.2 uses a made-up one, so a copied example cannot touch real data.
+- [ ] You decide whether to merge into `main`. PRs #4, #6 and #7 were merged into their stacked branches (`capture`, `lookup`, `edit`), so `main` still lacks Phases 3 to 5. The final checkpoint PR brings all of it to `main`.
+
+## Phase 6: `vps`
+
+Added on 19 Dec 2026, after the first version was done. Hermes and the skill move from the PC to my Linux VPS (2 vCPU, 4 GB RAM, 64 GB HDD, no provider backup), which starts with an empty database. The Graph View gets a secret link ([ADR 0003](adr/0003-graph-view-at-a-secret-link.md)). The tests for Criteria 1 to 8 run there, Criteria 9 to 12 are tested again in Telegram, and the new Criteria 14 and 15 are added. Criterion 13 uses the example data, so it stays checked on the PC.
+
+In this phase, "your user" is the admin user you log in to the VPS with. The PC reaches it through the SSH alias `meetup-vps`, and Hermes's own user through `meetup-hermes`. The VPS's address, the user names, the Tailscale names and the time zone stay out of this public repository.
+
+Tailscale is a service that joins your devices into a private network. Its Funnel feature makes one folder on the VPS reachable from the public internet through Tailscale's servers, at a free HTTPS address like `https://vps.example.ts.net`. In the commands below, `<tailnet>` stands for your Tailscale network's name, shown on Tailscale's admin page. Funnel needs no incoming port: visitors reach the page through Tailscale's servers.
+
+**Decided (settled in a Q&A on 19 Dec 2026):**
+
+1. **Graph View:** Funnel publishes one folder, `site/` inside the data folder. That folder holds only an empty `index.html` and the page under a long random name. The empty `index.html` also stops Tailscale from showing a list of the folder's files. The database sits one folder up, outside what is served. Changing the link renames the page, so Hermes needs no rights in Tailscale. Only your user controls Tailscale. If Hermes's user could control it (Tailscale calls that being its "operator"), Hermes's agent could publish any file on the server, the database included.
+
+   ```
+   /home/hermes/meetup-data/      the data folder (MEETUP_DATA), never served
+   ├── meetup.db
+   ├── graph.html                 the page, as on the PC
+   └── site/                      the only folder Tailscale serves
+       ├── index.html             empty
+       └── k3V9qLm2XyP8.html      the page under its secret name (made-up example)
+   ```
+
+2. **Time zone:** the VPS clock is set to your home time zone with `timedatectl`. No code changes. Hermes's own `timezone` setting stays empty, so it follows the clock.
+3. **No backup for now.** Known risk: a broken disk loses every Note. `hermes backup` would not help either, because the data folder is outside Hermes's folder.
+4. **The VPS starts with an empty database.** The PC keeps its copy as it is.
+5. **The PC's bot stops for good.** Two machines polling one bot knock each other off: Telegram answers "409 Conflict", and each Note lands on whichever machine fetched it. Hermes stays installed on the PC, but its `.env` loses the bot token, because any Hermes window there could otherwise start a gateway that polls again.
+6. **Hermes starts fresh, settings only** (listed below the tasks). Its memory and chat history from testing stay on the PC. It signs in to OpenAI again with a device code, because two machines sharing one sign-in can log each other out.
+7. **Voice:** local Whisper `small` on the CPU, with Term names as spelling hints, so the audio stays on the VPS. If `small` is too slow or keeps mishearing, fall back to `base`. OpenAI's speech-to-text stays a later option and its own decision: it sends the audio to OpenAI and needs an API key that you would paste.
+8. **Hermes runs as its own Linux user `hermes`, without admin rights,** because its agent runs shell commands. Claude does the server work over SSH and shows each step. Admin steps (`sudo`) run in a Terminal tab, where you type your password yourself.
+9. **The skill's copy lives in `/opt/meetup-skills/meetup` and belongs to your user.** Hermes's user can read it but not write it. This replaces the read-only lock from Phase 2, which does not hold on Linux: there, Hermes's file writer replaces a read-only file whenever the folder itself is writable. One gap stays: a copy anywhere in Hermes's own skills folder (`~/.hermes/skills`) that is named `meetup`, by its folder or by `name: meetup` in its `SKILL.md`, would win over this one, and Hermes's agent can write there. The deploy command and Checkpoint 6 check that none exists.
+
+**Tasks:**
+
+| Task | Who | Work |
+|---|---|---|
+| 6.1 | Claude | `meetup.py`: two commands. `new-link` gives the published page a new random name in `$MEETUP_DATA/site/`. The first time, it also makes the folder and the empty `index.html`. It returns the link, built from `$MEETUP_SITE_URL` (like `https://vps.example.ts.net`, no slash at the end). `link` returns the current link, or the error `No graph link yet. Say "new graph link" to make one.` `link` joins the commands that only read, so it never rewrites the page. Every page write goes to a temporary file in the data folder first (not served, same disk) and is then swapped in with `os.replace`, so a visitor never gets half a page and never sees the temporary file. One test: new link, save, page updated, new link again, old name gone, and the folder holds only the two files |
+| 6.2 | Claude | `graph_template.html`: `<meta name="robots" content="noindex">` (search engines skip the page) and `<meta name="referrer" content="no-referrer">` (other sites the page loads from are not told its address) |
+| 6.3 | Claude | `SKILL.md` 0.6.0: drop `platforms: [windows]`, which hides the skill on Linux. Add "graph link" and "new graph link" with the spec's replies, and add both requests to the `description:` line, which Hermes reads to decide when to use the skill. The command that transcribes a voice message you replied to uses `small` |
+| 6.4 | You, then Claude | SSH key: you run the two commands below once, typing your VPS password. Press Enter at the passphrase prompt, because Claude's SSH commands cannot type one. If your existing key has a passphrase, load it once into Windows' key agent instead (`Start-Service ssh-agent; ssh-add`; starting the service may need an admin PowerShell), and Claude runs its SSH commands from PowerShell, whose `ssh` uses that agent. Claude then adds the `meetup-vps` alias to `~/.ssh/config` on the PC and reads the system's name from `/etc/os-release`. The steps assume Ubuntu or Debian |
+| 6.5 | Claude, you type sudo | Base system: the time zone. The packages `git rsync curl libatomic1` (the last is a system library that the Node.js bundled with Hermes needs and minimal images lack). The user `hermes`, with no password and no sudo, and this PC's key for it (alias `meetup-hermes`). `loginctl enable-linger hermes`, so Hermes's background service runs without anyone logged in and starts at boot |
+| 6.6 | Claude, you type sudo | Skill: clone the public repository into your home folder, create `/opt/meetup-skills` and make it yours, deploy with the command below, and run the tests on the VPS |
+| 6.7 | Claude, you paste and sign in | Hermes, as `hermes`: the installer with `--non-interactive`, which starts no gateway yet, then `hermes pm install --extra stt-whisper`. The settings below. You paste `TELEGRAM_ALLOWED_USERS` into `.env` (the bot token comes later, in 6.9), then sign in with `hermes auth add openai-codex` and type the code it shows on your phone. Claude's one-off SSH commands call `~/.local/bin/hermes` by its full path, because a one-off command does not read the shell setup that puts it on the PATH |
+| 6.8 | Claude, you type sudo and sign in | Tailscale: install with the official script, then `sudo tailscale up --hostname=<a neutral name>`. You open the login link it prints, and create a Tailscale account if you have none. The name must be neutral, because turning on HTTPS publishes it in public certificate logs (public lists of every HTTPS address that gets a certificate); only the page's name stays secret. Claude adds `MEETUP_SITE_URL` to Hermes's `.env`, makes the first link with the command below, and checks that `site/` holds `index.html` and one page. Then `sudo tailscale funnel --bg /home/hermes/meetup-data/site`. The first time, you approve Funnel and HTTPS in the browser |
+| 6.9 | Claude, you watch | Switch-over, in this order. On the PC: close every Hermes window (chat, terminal interface, desktop app), take `TELEGRAM_BOT_TOKEN` out of Hermes's `.env`, run `hermes gateway stop` and `hermes gateway uninstall`, and check that `schtasks /Query /TN Hermes_Gateway` fails and the process check below finds nothing. Only then, on the VPS: you paste `TELEGRAM_BOT_TOKEN` into Hermes's `.env`, and Claude runs `hermes gateway install`, which sets Hermes up as a background service of the `hermes` user. Until the token is there, no Hermes window on the VPS can start a bot by accident. Messages sent in between are kept, because `drop_pending_on_cold_boot` is `false` |
+
+The SSH key (6.4), in PowerShell on the PC. The first line makes a key only if the PC has none. The second appends the PC's public key to the VPS user's list of allowed keys:
+
+```powershell
+if (-not (Test-Path "$env:USERPROFILE\.ssh\id_ed25519.pub")) { ssh-keygen -t ed25519 }
+Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub" | ssh <your user>@<VPS address> "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Hermes's settings on the VPS (6.7). Single values are set with `hermes config set`. Two are edited by hand: the channel prompt, because its key is the chat's id, and `skills.external_dirs`, because `hermes config set` would store a list as one string. `/opt/meetup-skills` is the parent folder; Hermes looks inside it for skill folders:
+
+```yaml
+model:
+  default: "gpt-6.1-sol"
+  provider: "openai-codex"
+display:
+  busy_input_mode: queue
+platforms:
+  telegram:
+    extra:
+      drop_pending_on_cold_boot: false
+      channel_prompts:              # copied from the PC, under the chat's id
+        "<chat id>": This chat is only for meetup Notes. ...
+stt:
+  provider: local
+  language: en
+  local:
+    model: small
+    device: cpu                     # the VPS has no graphics card
+    compute_type: int8
+    initial_prompt: "Pydantic AI, LangGraph, CrewAI, MCP, RAG, Fine-tuning."   # refreshed by hand when it matters
+skills:
+  external_dirs:
+    - /opt/meetup-skills
+```
+
+Hermes's `.env` on the VPS:
+
+```
+TELEGRAM_ALLOWED_USERS=...                         # you paste it (6.7)
+MEETUP_DATA=/home/hermes/meetup-data
+MEETUP_SITE_URL=https://<name>.<tailnet>.ts.net    # added in 6.8
+TELEGRAM_BOT_TOKEN=...                             # you paste it (6.9)
+```
+
+The first link (6.8), as `hermes`. Only Hermes itself reads `.env`, so a command run by hand gets the same two values in front:
+
+```bash
+MEETUP_DATA=/home/hermes/meetup-data MEETUP_SITE_URL=https://<name>.<tailnet>.ts.net python3 /opt/meetup-skills/meetup/scripts/meetup.py new-link
+```
+
+After every change to `skill/`, deploy it from the PC this way. `chmod -R go-w` means nobody but the owner may write. The second command checks that Hermes has no copy of its own, under any folder name:
+
+```powershell
+ssh meetup-vps "cd ~/ai_hermes_personal && git pull --ff-only && rsync -a --delete --exclude __pycache__ skill/ /opt/meetup-skills/meetup/ && chmod -R go-w /opt/meetup-skills && diff -r -x __pycache__ skill /opt/meetup-skills/meetup && echo deployed"
+ssh meetup-hermes "! grep -rlsx 'name: meetup' ~/.hermes/skills && ! find ~/.hermes/skills -type d -name meetup | grep -q . && echo no local copy"
+```
+
+The clone follows this phase's branch until it is merged, then `main`.
+
+The process check on the PC (6.9). The Windows gateway runs as `python.exe` (or `pythonw.exe`), not as a program called `hermes`, so it is found by its command line:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" | Where-Object CommandLine -like '*hermes_cli*gateway*' | Select-Object ProcessId, Name
+```
+
+**Checkpoint 6**
+- [ ] The tests pass on the PC and on the VPS (`python3 -m unittest discover -s tests` in the clone).
+- [ ] Only the VPS answers: the PC's task `Hermes_Gateway` is gone, the process check finds no gateway on the PC, and the PC's Hermes `.env` has no bot token.
+- [ ] Hermes's user cannot change the skill: as `hermes`, writing or renaming a file in `/opt/meetup-skills/meetup` is refused. After the Telegram tests, the second deploy command still prints `no local copy`.
+- [ ] The `python` that Hermes's terminal finds can import `faster_whisper`. Claude checks it with the folder list (`PATH`) of the running gateway.
+- [ ] Criteria 9 to 12 hold in Telegram on the VPS. For voice, the gateway log shows how long `small` takes for a short message, and `free -h` shows the memory left while it runs. If it is too slow or keeps mishearing, fall back to `base` and note it here.
+- [ ] The time a Note was saved, as its Day's Timeline shows it, matches your phone's clock.
+- [ ] Criterion 14, on your phone with Wi-Fi off and the Tailscale app off, so the page comes through the public internet. Claude also checks from the PC, which is not in the Tailscale network, with `curl.exe` (the real curl, not PowerShell's `curl` alias): the link answers 200, the bare address gives the empty page, and `/meetup.db`, `/graph.html` and `/../meetup.db` answer 404. The last is sent with `--path-as-is`, because curl would otherwise drop the `/../` itself.
+- [ ] Criterion 15 holds in Telegram and the browser.
+- [ ] `sudo ss -tulpn` shows only SSH and Tailscale listening on public addresses.
+- [ ] After `sudo reboot`, the bot and the link come back by themselves, and a new Note is saved.
+- [ ] You confirm the move is done.
 
 ## Not in this plan
 
-- Scoring, reports, named meetups and the server move. The spec parks them.
-- The wording difference on time zone ("home time zone" in `CONTEXT.md`, "the machine's time zone" in the spec). The script follows the spec. It only matters at the server move.
+- Scoring, reports and named meetups. The spec parks them.
+- Backups (Phase 6, Decision 3), a firewall and SSH hardening. Only SSH needs an open port: Telegram polling and Tailscale make outgoing connections, and the page reaches the internet through Tailscale's servers. Checkpoint 6 checks what listens.
 
 ## Verification
 

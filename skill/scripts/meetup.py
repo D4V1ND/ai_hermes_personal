@@ -43,6 +43,7 @@ def connect(path: str | Path) -> sqlite3.Connection:
     """Open the database and create the tables if they are missing."""
     db = sqlite3.connect(path)
     db.execute("PRAGMA foreign_keys = ON")
+    db.execute("PRAGMA secure_delete = ON")  # a corrected or deleted text is overwritten in the file, not just hidden
     db.executescript(SCHEMA)
     return db
 
