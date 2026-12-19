@@ -51,11 +51,12 @@ Rules:
 
 ### Lookup in Telegram
 
-I ask for a Day in my own words ("notes from 12 Nov", "what did I note yesterday"). Hermes answers with that Day's Timeline as text:
+I ask for a Day in my own words ("notes from 12 Nov", "what did I note yesterday"). Hermes answers with that Day's Timeline as text, with a blank line between Notes:
 
 > **12 Nov**
 > 18:42 LangGraph
 > → LangGraph: a library for building AI agents as step-by-step graphs. Also on 3 Dec.
+>
 > 19:05 MCP for tool calling
 > → MCP: a standard way for AI models to call outside tools. Only on this Day so far.
 

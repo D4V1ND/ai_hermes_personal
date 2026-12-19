@@ -1,7 +1,7 @@
 ---
 name: meetup
-description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.3.2
+description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
+version: 0.4.2
 platforms: [windows]
 ---
 
@@ -19,7 +19,7 @@ If the script stops with an error, tell the user the error text exactly. Do not 
 
 ## Capture a Note
 
-Every message is a Note unless it is a question or a request to you. Capture statements about adoption or interest as Notes; do not answer them as discussion prompts or research whether the user's claim is true. Save every Note; never drop one. Do steps 1 to 4 first, then save once. The only script commands for a capture are `terms` and then `save`; any needed web lookup belongs between them. Do not read the script, and after saving do not run `describe`, `terms` or anything else. Just reply.
+Every message is a Note unless it is a question or a request to you. Capture statements about adoption or interest as Notes; do not answer them as discussion prompts or research whether the user's claim is true. Asking for a Day's Notes, even as short as "notes from 12 Nov", is a request: follow "Show a Day's Notes" and save nothing. Save every Note; never drop one. Do steps 1 to 4 first, then save once. The only script commands for a capture are `terms` and then `save`; any needed web lookup belongs between them. Do not read the script, and after saving do not run `describe`, `terms` or anything else. Just reply.
 
 1. **Kind and text.**
    - If the message reports that a voice message could not be transcribed or was empty, save nothing and ask the user to resend it or type the Note. Do not save the failure notice or audio path as a Note; neither contains the intended words.
@@ -47,6 +47,40 @@ Every message is a Note unless it is a question or a request to you. Capture sta
    > Saved. LangGraph, new Term. MCP already existed.
    > Saved. MCP, new Term, lookup failed.
    > Saved. No Term found.
+
+## Show a Day's Notes
+
+When the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday", "today's notes"), answer with that Day's Timeline. This runs only `day`, at most twice: change nothing.
+
+1. **Find the date.** A Day runs from 04:00 to 04:00, so after midnight "today" still means the evening before. Always first run `day` with no date. The `day` field of this first output is the current Day, used for every date below:
+
+       python "${HERMES_SKILL_DIR}/scripts/meetup.py" day
+
+   - "today" or "tonight": this output is the answer. Skip step 2.
+   - "yesterday", "last Tuesday" and the like: count back from the current Day. Take weekdays from the current Day's date, not from the clock: before 04:00 the clock is already on the next weekday.
+   - A date without a year ("12 Nov"): the latest such date that is not after the current Day.
+   - A date with a year: that date.
+2. **Read the Day.** Run `day` with the date written as YYYY-MM-DD:
+
+       python "${HERMES_SKILL_DIR}/scripts/meetup.py" day 2026-11-12
+
+3. **Reply** with the Timeline and nothing else: no intro, no summary, no sources.
+   - When `notes` is empty, reply only `No Notes on <date>.`, with the date written as below: `No Notes on 12 Nov.`, `No Notes on 20 Dec 2025.`
+   - Otherwise: the date in bold on the first line. Then, for each Note in the order given, a line with its `time` and `text`, followed by one line per Term of that Note, and one blank line between Notes:
+     - `→ <name>: <description>. Also on <other_days>.` Start the description with a small letter unless its first word is a name. It must end with exactly one full stop: add one only if it has none.
+     - When `other_days` is empty, write `Only on this Day so far.` in place of `Also on …`.
+     - When `description` is null, write `no description yet` as the description.
+     - A Note without Terms is just its time and text.
+   - Write every date as day and short month: `12 Nov`. Several dates: `12 Nov and 3 Dec`, or `12 Nov, 3 Dec and 9 Dec`. Add the year only when it differs from the year of the current Day (from the first, no-date run, not the Day being shown): `20 Dec 2025`.
+
+   Example:
+
+   > **12 Nov**
+   > 18:42 LangGraph
+   > → LangGraph: a library for building AI agents as step-by-step graphs. Also on 3 Dec.
+   >
+   > 19:05 MCP for tool calling
+   > → MCP: a standard way for AI models to call outside tools. Only on this Day so far.
 
 ## Look up a Term again
 
