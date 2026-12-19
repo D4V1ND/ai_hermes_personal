@@ -192,7 +192,9 @@ Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026
   - Two independent reviews, one against the spec and one with awkward data, led to four fixes in the page. The button's theme choice is no longer saved, so every reload follows the PC's setting again, as the spec says. A Day now keeps growing up to about 60 Notes, where before it stopped at 5. Long names wrap in the panel, and line breaks in a Note are kept.
   - Two edge cases are left as they are, because Hermes picks the Term names. A carriage return inside a Term name breaks clicking that Term in the panel, and capitals are matched without regard to case only for A to Z, so "Über" and "über" are two Terms.
 - [ ] The page looks right on the PC and on a phone, in the dark and the light theme. You judge this.
-- [ ] After a new Note in Telegram, the page shows it when reloaded.
+- [x] After a new Note in Telegram, the page shows it when reloaded.
+  - On 19 Dec 2026, "RAG still beats fine-tuning for our docs" got `Saved. RAG, new Term. Fine-tuning, new Term.` The save rebuilt `graph.html` with the galaxy look from Hermes's locked copy. The page now holds 3 Days (19 Dec is new), 7 Terms and 9 lines.
+  - A first try never reached Hermes. At 11:04 its Telegram connection timed out for about a minute, and no message arrived until the second try at 11:46.
 
 ## Final checkpoint: first version done
 
