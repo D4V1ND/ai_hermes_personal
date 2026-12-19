@@ -5,33 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Graph View · Meetup Intelligence</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' fill='%23ff4d00'/%3E%3C/svg%3E">
-<!-- The theme picked with the button on the page, if any. Set before anything is drawn, so the page does not flash. -->
-<script>try { var t = localStorage['meetup-graph-theme']; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2304060a'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ffdf9e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Design: "the Index". The page is set like a printed catalogue of what I heard, with one
-   live 3D plate. It follows what recent award-winning sites have in common:
-   - one idea, carried through: every Day and Term has a catalogue number (D01, T02);
-   - black and white plus ONE colour (orange, a Day). A Term is the text colour;
-   - very large tight type against very small monospace labels, and hairline rules;
-   - type behind the objects: the selected name is printed huge behind the picture;
-   - one signature moment: picking a dot glides the camera to it and corner marks lock on.
+/* Design: "a real galaxy". Each dot is a star in the spiral. A Day has a white centre,
+   a gold bloom and four thin needles of light. A Term is smaller, from ice blue to violet.
+   A Day grows with the number of Notes, a Term with the number of Days it came up on.
+   Each curved line picks up the light of the stars at its ends and fades in the middle.
+   The names are plain glowing text on the sky. References:
+   - telescope pictures of spiral galaxies, such as Hubble's Whirlpool Galaxy: a cream core,
+     blue arms strung with clusters and pink gas clouds, dark dust lanes, needles on bright stars;
+   - the galaxy graph of Vault Orrery, a popular Obsidian plugin: curved lines that fan
+     out, glowing names, small instrument panels around the picture;
+   - "The Network Behind the Cosmic Web" by Kim Albrecht (Information is Beautiful Awards
+     2016): white points of light with a soft bloom on black, and nothing else.
+   Around the picture the page is set like an instrument: small monospace labels, hairlines,
+   corner marks around the picture and around the selected dot, a number for every dot (D01, T02).
+   The light theme is a printed star chart with ink dots and lines, ochre for a Day and no glow.
    Layout: bar on top, the picture on the left with its counts below, the panel on the right.
    Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64.
    Colours use light-dark(), which needs a browser from 2024 or later. */
 :root {
   color-scheme: dark light;   /* follows the PC; the button in the top bar overrides it */
-  --bg: light-dark(#efeee9, #0c0c0c);
-  --ink: light-dark(#0f0f0f, #ecebe6);
-  --muted: light-dark(#63635e, #8f8f8a);
-  --rule: light-dark(#d1cfc8, #2a2a28);
-  --dim: light-dark(#b5b3ac, #4c4c49);          /* a Term that is not joined to the selected dot */
-  --accent: light-dark(#f04400, #ff4d00);       /* the one colour: a Day */
-  --accent-dim: light-dark(#eeb39b, #6e2a0b);   /* a Day that is not joined to the selected dot */
-  --accent-ink: light-dark(#bf3500, #ff5a14);   /* the same orange, dark enough for small text */
+  --bg: light-dark(#efeee9, #04060a);
+  --ink: light-dark(#14181a, #eef3f5);
+  --muted: light-dark(#5f6563, #8b989d);
+  --rule: light-dark(#cfcdc5, #1d292e);
+  --accent: light-dark(#a8720c, #ffdf9e);       /* a Day: ochre ink on paper, gold in the dark */
+  --accent-ink: light-dark(#855800, #f0c46a);   /* the same gold, readable as small text */
+  --glow-term: light-dark(transparent, #c4deff);   /* the glow of a name. No glow on paper */
   --font: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);   /* quick start, long soft landing */
@@ -49,7 +53,7 @@ body {
   font: 400 15px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
 }
-/* A little grain, so the flat background reads as paper and not as plastic. */
+/* A little grain, so the flat background reads as paper, or as film, and not as plastic. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -68,10 +72,10 @@ button { font: inherit; color: inherit; border-radius: 0; }
   color: var(--ink); background: none; border: 1px solid var(--rule); padding: 8px 12px; cursor: pointer;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
-.btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); border-color: var(--ink); }
 
-/* The key from the legend: an orange square for a Day, a round dot in the text colour for a Term. */
-.key { width: 7px; height: 7px; flex: none; display: inline-block; border-radius: 50%; background: currentColor; }
+/* The key from the legend: a gold square for a Day, a round dot for a Term. */
+.key { width: 7px; height: 7px; flex: none; display: inline-block; border-radius: 50%; background: light-dark(var(--ink), var(--glow-term)); }
 .key.day { border-radius: 0; background: var(--accent); }
 
 .app {
@@ -89,25 +93,15 @@ h1 { font: 500 15px/1 var(--font); letter-spacing: -0.01em; }
 
 /* ---- The picture ---- */
 .scene { grid-area: scene; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-#graph, .labels { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s var(--ease); }
-.scene.ready #graph, .scene.ready .labels { opacity: 1; }
+#sky, #graph, .labels { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s var(--ease); }
+.scene.ready #sky, .scene.ready #graph, .scene.ready .labels { opacity: 1; }
+#sky { width: 100%; height: 100%; }   /* the galaxy, under the see-through 3D picture */
 #graph { cursor: grab; }   /* over a dot, the library switches to the pointing hand by itself */
 #graph:active { cursor: grabbing; }
 .labels { z-index: 1; pointer-events: none; }
 .cap { position: absolute; left: var(--pad); top: 24px; }
 
-/* Printed huge behind the picture: the selected name, or on the Index the number of dots.
-   While the picture loads, that number counts up. */
-.ghost {
-  position: absolute; left: var(--pad); bottom: 0; white-space: nowrap; overflow: hidden;
-  pointer-events: none; user-select: none;
-  font: 600 100px/1.14 var(--font); letter-spacing: -0.055em; word-spacing: 0.08em; font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ink) 9%, transparent);
-}
-.ghost span { display: inline-block; padding-right: 0.06em; animation: up 1s var(--ease) both; }
-@keyframes up { from { transform: translateY(105%); } }
-
-/* Four corner marks, like the trim marks on a printed proof: around the picture, and around the selected dot. */
+/* Four corner marks, like the frame in a viewfinder: around the picture, and around the selected dot. */
 .marks {
   --t: 10px; --m: var(--ink); position: absolute; pointer-events: none;
   background:
@@ -121,25 +115,29 @@ h1 { font: 500 15px/1 var(--font); letter-spacing: -0.01em; }
 .lock .marks { inset: 0; --m: var(--accent); animation: lock 0.7s var(--ease) both; }   /* closes in on the dot */
 @keyframes lock { from { transform: scale(2.4); opacity: 0; } }
 
-/* The name tag under each dot: a real button. */
+/* The name tag under each dot: a real button, drawn as plain glowing text on the sky. Its
+   frame only shows when it is pointed at, focused or selected. */
 .label {
   position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  font: 500 12px/1 var(--font); color: var(--ink); cursor: pointer; pointer-events: auto;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);   /* so a line behind the name stays readable */
-  border: 1px solid var(--rule); padding: 4px 6px;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.3s;
+  font: 500 12px/1 var(--font); letter-spacing: 0.03em; color: var(--ink); cursor: pointer; pointer-events: auto;
+  background: none; border: 1px solid transparent; padding: 4px 6px;
+  /* a dark edge so a line behind the name does not cut through it, then the glow */
+  text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 14px var(--glow-term);
+  transition: background-color 0.2s, border-color 0.2s, opacity 0.3s;
 }
 .label[hidden] { display: none; }
+.label.day { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }   /* a Day is the bigger name */
 .label .no { font-size: 10px; letter-spacing: 0.06em; }
 .label .name { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
-.label:hover, .label:focus-visible, .label.hot { border-color: var(--ink); opacity: 1 !important; }   /* a faint tag at the back becomes readable */
-.label.on { background: var(--ink); color: var(--bg); }
-.label.on .no { color: inherit; opacity: 0.6; }
+.label:hover, .label:focus-visible, .label.hot, .label.on {   /* a faint tag at the back becomes readable */
+  border-color: var(--muted); background: color-mix(in srgb, var(--bg) 72%, transparent); opacity: 1 !important;
+}
+.label.on { border-color: var(--accent); }
 
 /* Without the 3D picture, the name tags become a plain list. */
 .cap.fail { right: var(--pad); max-width: 56ch; font: 400 15px/1.5 var(--font); letter-spacing: 0; text-transform: none; }
 .labels.plain { inset: 128px var(--pad) auto; display: flex; flex-wrap: wrap; align-content: start; gap: 8px; }
-.labels.plain .label { position: static; }
+.labels.plain .label { position: static; border-color: var(--rule); }
 
 /* ---- Bar under the picture: the counts, the legend, the controls ---- */
 .bar {
@@ -148,7 +146,7 @@ h1 { font: 500 15px/1 var(--font); letter-spacing: -0.01em; }
 }
 .stats { display: flex; gap: 24px; }
 .stats div { display: flex; align-items: baseline; gap: 8px; }
-.stats dd { font: 500 28px/1 var(--font); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.stats dd { font: 500 20px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .legend { display: flex; gap: 16px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .hint { margin-left: auto; }
@@ -167,19 +165,16 @@ h1 { font: 500 15px/1 var(--font); letter-spacing: -0.01em; }
 .meta span { display: inline-flex; align-items: center; gap: 6px; }
 .back { color: var(--ink); background: none; border: 0; padding: 8px 0; cursor: pointer; transition: color 0.2s; }
 .back:hover { color: var(--accent-ink); }
-/* The title is one line, sized by the script to fill the panel's width. A long name wraps instead. */
-h2 { margin-top: 32px; white-space: nowrap; font: 600 64px/0.95 var(--font); letter-spacing: -0.055em; word-spacing: 0.08em; }
-h2 span { display: inline-block; }
-h2.long { white-space: normal; font-size: 36px; line-height: 1.02; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+h2 { margin-top: 24px; font: 500 32px/1.1 var(--font); letter-spacing: -0.025em; overflow-wrap: anywhere; }
 h2:focus { outline: none; }
-.lead { margin-top: 24px; max-width: 34ch; font-size: 20px; line-height: 1.35; letter-spacing: -0.015em; }
-.sub { margin-top: 16px; color: var(--muted); }
-.section { display: flex; justify-content: space-between; margin-top: 48px; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+.lead { margin-top: 16px; max-width: 38ch; font-size: 17px; line-height: 1.4; letter-spacing: -0.01em; }
+.sub { margin-top: 12px; color: var(--muted); }
+.section { display: flex; justify-content: space-between; margin-top: 40px; padding-bottom: 12px; border-bottom: 1px solid var(--muted); }
 
 .list li { display: grid; grid-template-columns: 24px 48px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
 .idx, .time { line-height: 24px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .time { color: var(--ink); }
-.note { font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.note { font-size: 15px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; white-space: pre-line; }
 .about { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
 .explain { max-width: 44ch; font-size: 14px; color: var(--muted); }
 .also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; line-height: 1.4; }
@@ -187,7 +182,7 @@ h2:focus { outline: none; }
 .ref {
   display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--font); letter-spacing: 0;
   text-transform: none; color: var(--ink); background: none; cursor: pointer;
-  border: 0; border-bottom: 1px solid var(--muted); padding: 4px 0;
+  border: 0; border-bottom: 1px solid var(--muted); padding: 4px 0; overflow-wrap: anywhere;
   transition: color 0.2s, border-color 0.2s;
 }
 .ref:hover { color: var(--accent-ink); border-color: currentColor; }
@@ -197,12 +192,14 @@ h2:focus { outline: none; }
 .entry {
   display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%;
   padding: 12px 0; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer;
-  transition: padding 0.4s var(--ease), background-color 0.2s, color 0.2s;
+  transition: padding 0.4s var(--ease), background-color 0.2s, box-shadow 0.2s;
 }
-.entry:hover, .entry:focus-visible { padding-left: 12px; padding-right: 12px; background: var(--ink); color: var(--bg); }
-.entry .name { display: flex; align-items: center; gap: 8px; min-width: 0; font: 500 17px/24px var(--font); letter-spacing: -0.01em; }
+.entry:hover, .entry:focus-visible {   /* a faint wash and a gold tick on the left */
+  padding-left: 12px; padding-right: 12px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 2px 0 var(--accent);
+}
+.entry .name { display: flex; align-items: center; gap: 8px; min-width: 0; font: 500 15px/24px var(--font); }
 .entry .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entry:hover .no, .entry:hover .amount, .entry:focus-visible .no, .entry:focus-visible .amount { color: inherit; opacity: 0.65; }
 
 /* ---- Phone: the picture on top, the panel below ---- */
 @media (max-width: 860px) {
@@ -232,7 +229,7 @@ h2:focus { outline: none; }
   </header>
 
   <section class="scene" aria-label="The picture">
-    <p class="ghost" id="ghost" aria-hidden="true"></p>
+    <canvas id="sky" aria-hidden="true"></canvas>
     <div id="graph" aria-hidden="true"></div>
     <i class="marks plate" aria-hidden="true"></i>
     <div class="lock" id="lock" aria-hidden="true" hidden></div>
@@ -261,13 +258,11 @@ h2:focus { outline: none; }
 
   var root = document.documentElement;
   var scene = document.querySelector('.scene'), panel = document.getElementById('panel');
-  var ghost = document.getElementById('ghost'), lock = document.getElementById('lock');
+  var lock = document.getElementById('lock');
   var cap = document.getElementById('cap'), labels = document.getElementById('labels');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var Graph = null, ctl = null;
-  var sel = '';        // the key of the selected dot. Empty: the panel shows the Index
-  var ready = false;   // the picture is there, or it has failed for good
-  var t0 = performance.now();
+  var sel = '';   // the key of the selected dot. Empty: the panel shows the Index
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -288,7 +283,8 @@ h2:focus { outline: none; }
     notes.forEach(function (n) { if (n.day === d) names = names.concat(n.terms); });
     uniq(names).forEach(function (t) {
       var a = 'day:' + d, b = 'term:' + t;
-      links.push({ source: a, target: b });
+      // Bend the lines both ways so they fan out from a busy dot.
+      links.push({ source: a, target: b, bend: (links.length * 5 % 8 - 3.5) * 0.05 });
       (next[a] = next[a] || {})[b] = true;
       (next[b] = next[b] || {})[a] = true;
     });
@@ -314,9 +310,12 @@ h2:focus { outline: none; }
   // ---- The dots. Each has a catalogue number: D01, D02 … for Days, T01, T02 … for Terms. ----
   var nodes = days.map(function (d, i) {
     var count = notes.filter(function (n) { return n.day === d; }).length;
-    return { key: 'day:' + d, kind: 'day', name: d, label: fmt(d), no: 'D' + two(i + 1), amount: plural(count, 'Note') };
+    return { key: 'day:' + d, kind: 'day', name: d, label: fmt(d), no: 'D' + two(i + 1),
+      count: count, amount: plural(count, 'Note') };
   }).concat(terms.map(function (t, i) {
-    return { key: 'term:' + t, kind: 'term', name: t, label: t, no: 'T' + two(i + 1), amount: plural(daysOf(t).length, 'Day') };
+    var count = daysOf(t).length;
+    return { key: 'term:' + t, kind: 'term', name: t, label: t, no: 'T' + two(i + 1),
+      count: count, amount: plural(count, 'Day'), tint: i };
   }));
   var byKey = {};
   nodes.forEach(function (n, i) { n.pos = i + 1; byKey[n.key] = n; });
@@ -326,35 +325,6 @@ h2:focus { outline: none; }
   document.getElementById('span').textContent = span;
   document.getElementById('stats').innerHTML = [['Days', days.length], ['Terms', terms.length], ['Lines', links.length]]
     .map(function (s) { return '<div><dd>' + two(s[1]) + '</dd><dt>' + s[0] + '</dt></div>'; }).join('');
-
-  // ---- Text that sizes itself: the largest size at which it is one line no wider than `width`. ----
-  function fitText(el, width, max) {
-    el.style.fontSize = '100px';
-    var size = Math.min(100 * width / (el.firstChild.offsetWidth || 1), max);
-    el.style.fontSize = size.toFixed(1) + 'px';
-    return size;
-  }
-  function fitGhost() {
-    return ghost.firstChild ? fitText(ghost, scene.clientWidth - 2 * ghost.offsetLeft, Math.min(scene.clientHeight * 0.5, 440)) : 0;
-  }
-  function fitTitle() {
-    var h = panel.querySelector('h2');
-    if (!h) return;
-    h.classList.remove('long');
-    if (fitText(h, h.clientWidth, 104) < 36) {   // too long for one line: a fixed size, and it may wrap
-      h.style.fontSize = '';
-      h.classList.add('long');
-    }
-  }
-  function word(text, short) {   // print a new word behind the picture
-    var s = document.createElement('span');
-    s.textContent = text;
-    ghost.replaceChildren(s);
-    if (fitGhost() < scene.clientHeight * 0.14 && short) {   // a name too long to be printed big: its number instead
-      s.textContent = short;
-      fitGhost();
-    }
-  }
 
   // ---- What the panel shows ----
   function ref(key) {   // a name that jumps to its own entry
@@ -366,7 +336,7 @@ h2:focus { outline: none; }
     return '<p class="meta micro"><button type="button" class="back micro" data-key="">← Index</button>' +
       '<span><i class="key ' + n.kind + '"></i>' + (n.kind === 'day' ? 'Day ' : 'Term ') + n.no +
       ' · ' + two(n.pos) + ' / ' + two(nodes.length) + '</span></p>' +
-      '<h2><span>' + esc(n.label) + '</span></h2>' +
+      '<h2>' + esc(n.label) + '</h2>' +
       (lead ? '<p class="lead">' + lead + '</p>' : '') + '<p class="sub">' + sub + '</p>';
   }
   function section(name, amount) { return '<h3 class="section micro"><span>' + name + '</span><span>' + amount + '</span></h3>'; }
@@ -407,7 +377,7 @@ h2:focus { outline: none; }
       }).join('') + '</ul>';
     }
     return '<p class="meta micro"><span>Every Day and Term</span><span>' + two(nodes.length) + '</span></p>' +
-      '<h2><span>Index</span></h2>' +
+      '<h2>Index</h2>' +
       '<p class="sub">' + (notes.length ? 'What I noted, ' + esc(span) + '.' : 'No Notes yet. Send one to the bot, then reload this page.') + '</p>' +
       (notes.length ? group('Days', 'day') + group('Terms', 'term') : '');
   }
@@ -417,7 +387,7 @@ h2:focus { outline: none; }
   nodes.forEach(function (n) {
     var tag = document.createElement('button');
     tag.type = 'button';
-    tag.className = 'label';
+    tag.className = 'label ' + n.kind;
     tag.hidden = true;
     tag.setAttribute('data-key', n.key);
     tag.setAttribute('aria-label', n.label + ', ' + (n.kind === 'day' ? 'Day' : 'Term'));
@@ -430,30 +400,17 @@ h2:focus { outline: none; }
     nodes.forEach(function (n) { n.tag.classList.toggle('hot', n.key === key); });
   }
 
-  var REL = 7;   // dot size: radius = REL * cube root of size(n)
-  function size(n) { return (n.kind === 'day' ? 2 : 1) * (n.key === sel ? 1.9 : 1); }
-  function touches(l) { return (l.source.key || l.source) === sel || (l.target.key || l.target) === sel; }
-
-  // The picture takes its colours from the page's own light and dark themes.
-  var probe = document.body.appendChild(document.createElement('i'));
-  probe.hidden = true;
-  function token(name) {   // what a colour of the page is right now, as "rgb(…)"
-    probe.style.color = 'var(--' + name + ')';
-    return getComputedStyle(probe).color;
-  }
+  var ink, ochre;
   function paint() {
     if (!Graph) return;
-    var c = {};
-    ['accent', 'accent-dim', 'ink', 'dim', 'muted', 'rule'].forEach(function (k) { c[k] = token(k); });
-    Graph.nodeColor(function (n) {   // with a dot selected, the dots not joined to it step back
-        var on = !sel || close(n);
-        return n.kind === 'day' ? (on ? c.accent : c['accent-dim']) : (on ? c.ink : c.dim);
-      })
-      .nodeVal(size)
-      .linkColor(function (l) { return touches(l) ? c.ink : (sel ? c.rule : c.muted); })
-      .linkWidth(function (l) { return touches(l) ? 0.6 : 0; })   // 0 is a hairline
-      .linkDirectionalParticles(function (l) { return touches(l) && !still ? 2 : 0; })   // light running along the selected lines
-      .linkDirectionalParticleColor(function () { return c.accent; });
+    ink = getComputedStyle(document.body).color;
+    ochre = getComputedStyle(document.querySelector('.legend .day')).backgroundColor;
+    nodes.forEach(function (n) {
+      // Count Notes for a Day and Days for a Term. A Day keeps growing up to about 60 Notes; even a very common Term stays small.
+      n.radius = (n.kind === 'day' ? 7 : 3) + Math.min(n.kind === 'day' ? 6 : 2.5, Math.log2(1 + n.count));
+      if (n.key === sel) n.radius *= 1.2;
+      n.dim = sel && !close(n);
+    });
   }
 
   function render() {
@@ -464,14 +421,19 @@ h2:focus { outline: none; }
     });
     panel.innerHTML = !n ? panelIndex() : n.kind === 'day' ? panelDay(n) : panelTerm(n);
     panel.scrollTop = 0;
-    fitTitle();
-    if (ready) word(n ? n.label : two(nodes.length), n && n.no);   // on the Index: how many dots there are
     lock.innerHTML = '<i class="marks"></i>';   // a new element, so the marks close in again
     paint();
   }
 
   // Bring every dot into view, with room for the name tags.
-  function fit(ms) { Graph.zoomToFit(still ? 0 : ms, Math.round(Math.min(120, scene.clientHeight * 0.2))); }
+  function fit(ms) {
+    // Measure the dots at their usual size, even after zooming a long way out.
+    nodes.forEach(function (n) { if (n.hit) n.hit.scale.setScalar(n.radius); });
+    // The library measures the dots where they were last drawn. On a slow or background page
+    // nothing may have been drawn yet, so bring those drawn places up to date first.
+    Graph.scene().updateMatrixWorld();
+    Graph.zoomToFit(still ? 0 : ms, Math.round(Math.min(120, scene.clientHeight * 0.2)));
+  }
 
   // Select a dot, and glide the camera over so it sits in the middle. Zoom and angle stay.
   // An empty key goes back to the Index and shows every dot again.
@@ -518,7 +480,6 @@ h2:focus { outline: none; }
   }
   themeButton.addEventListener('click', function () {
     root.dataset.theme = dark() ? 'light' : 'dark';
-    try { localStorage['meetup-graph-theme'] = root.dataset.theme; } catch (e) {}   // remembered for the next reload
     theme();
   });
   darkQuery.addEventListener('change', theme);
@@ -527,29 +488,213 @@ h2:focus { outline: none; }
   if (window.matchMedia('(pointer: coarse)').matches) {
     document.getElementById('hint').textContent = 'Drag to turn · Pinch to zoom · Tap a dot';
   }
-  new ResizeObserver(function () { resize(); fitGhost(); fitTitle(); }).observe(scene);
+  new ResizeObserver(resize).observe(scene);
   if (document.fonts) document.fonts.ready.then(function () {   // the real font is wider or narrower
-    fitGhost();
-    fitTitle();
     nodes.forEach(function (n) { n.w = 0; });   // measure the name tags again
   });
 
   render();
   if (!notes.length) {
-    ready = true;
     cap.hidden = true;
-    word(two(0));
     return;
   }
 
-  // ---- While the picture loads: the big number behind it counts the dots ----
-  word(two(0));
-  (function count() {
-    if (ready) return;
-    var k = still ? 1 : Math.min(1, (performance.now() - t0) / 600);
-    ghost.firstChild.textContent = two(Math.round(k * nodes.length));
-    if (k < 1) requestAnimationFrame(count);
-  })();
+  // ---- The sky: a spiral galaxy around the dots ----
+  // A model, not a photo: every star and cloud gets a place in space once, and is then drawn
+  // from where the camera is on every frame, on a plain canvas under the see-through 3D
+  // picture. So the galaxy turns and comes closer together with the dots. What makes it read
+  // as a real one is copied from telescope pictures such as Hubble's Whirlpool Galaxy: a cream
+  // core of old stars, two arms of young blue ones strung with clusters and pink gas clouds,
+  // dark dust along the inner side of each arm, far more faint stars than bright ones, and
+  // four thin needles of light on the brightest. On paper only the stars are drawn, as ink points.
+  // ponytail: all of it is drawn again on every frame, about 10,000 stars and 800 clouds. If
+  // that ever gets slow: draw the sky only when the camera has moved.
+  var sky = document.getElementById('sky'), pen = sky.getContext('2d');
+  var reach = 0;   // how far the galaxy reaches from its middle. 0 until the dots have their places
+  var seed = 11;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }   // the same sky on every load
+  function bell() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.73; }   // mostly near 0, seldom past 2 or -2
+
+  function sprite(size, draw) {   // a small picture, drawn once in a square from -1 to 1 and stamped many times
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = size;
+    g.translate(size / 2, size / 2);
+    g.scale(size / 2, size / 2);
+    draw(g);
+    return c;
+  }
+  function ramp(g, rgb, stops) {   // a round fade from the middle out: [[how far out, how strong], …]
+    var grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    stops.forEach(function (s) { grad.addColorStop(s[0], 'rgba(' + rgb + ',' + s[1] + ')'); });
+    g.fillStyle = grad;
+    g.fillRect(-1, -1, 2, 2);
+  }
+  function cloud(rgb) { return sprite(64, function (g) { ramp(g, rgb, [[0, 1], [0.25, 0.5], [0.5, 0.17], [0.75, 0.04], [1, 0]]); }); }
+  // A star: a white-hot point with a coloured bloom. `needles` (0 to 1) adds the four thin rays
+  // that the mirror of a telescope puts on a bright star.
+  function star(size, core, bloom, needles) {
+    return sprite(size, function (g) {
+      for (var i = 0; needles && i < 2; i++) {
+        g.save();
+        g.rotate(0.35 + i * Math.PI / 2);
+        g.scale(1, 0.01);
+        ramp(g, core, [[0, needles], [0.2, needles * 0.35], [1, 0]]);
+        g.restore();
+      }
+      if (needles) g.scale(0.5, 0.5);   // the bloom is half as wide as the needles are long
+      ramp(g, bloom, [[0, 0.9], [0.1, 0.6], [0.25, 0.25], [0.55, 0.06], [1, 0]]);
+      ramp(g, core, [[0, 1], [0.06, 0.85], [0.16, 0]]);
+    });
+  }
+  var TINT = ['165,188,255', '226,234,255', '255,246,228', '255,218,170', '255,176,122'];   // star colours, from hot blue to cool orange
+  var BLUE = cloud('104,146,255'), CREAM = cloud('255,226,186'), PINK = cloud('255,96,140'), DARK = cloud('0,0,0');
+  var GLINT = TINT.map(function (rgb) { return star(32, '255,255,255', rgb, 0); });     // a bright star
+  var FLARE = TINT.map(function (rgb) { return star(128, '255,255,255', rgb, 0.8); });  // a very bright one, with needles
+  var DAY = star(256, '255,252,238', '255,183,68', 0.6);   // thin needles: at full strength they cut through the names on a phone
+  var TERM = ['112,169,255', '137,219,255', '166,154,255', '174,201,255'].map(function (rgb) {
+    return star(128, '242,249,255', rgb, 0);
+  });
+
+  // Places are in units of the galaxy's reach. The disc lies flat: x and z across, y up.
+  function spot(r, a, y) { return { x: r * Math.cos(a), y: y, z: r * Math.sin(a) }; }
+  function dist() {   // a distance from the middle: crowded inside, thinning outward
+    var r;
+    do { r = -0.22 * Math.log(rnd() * rnd()); } while (!(r > 0.04 && r < 1));
+    return r;
+  }
+  function arm(r, shift, width) {   // the angle at which one of the two spiral arms passes at distance r
+    return 3.2 * Math.log(r) + (rnd() < 0.5 ? Math.PI : 0) + shift + bell() * width;
+  }
+  var HAZE = [], DUST = [], GAS = [], STARS = [];
+  // A cloud: s is its radius, a how strong. A cloud of the disc is drawn as flat as the disc is seen; `ball` keeps it round.
+  function puff(list, p, img, s, a, ball) { p.img = img; p.s = s; p.a = a; p.ball = ball; list.push(p); }
+  // A star. There are far more faint ones than bright ones. glow 1: a bright one gets a bloom. glow 2: needles too.
+  function shine(p, tint, glow) {
+    var m = Math.pow(rnd(), 4);
+    p.c = tint;
+    p.a = 0.3 + 0.7 * m;
+    p.s = 0.9 + 1.2 * m;   // in pixels
+    if (glow === 2 && m > 0.8) { p.img = FLARE[tint]; p.s = 120 * m - 86; }
+    else if (glow && m > 0.85) { p.img = GLINT[tint]; p.s = 30 * m - 23; }
+    STARS.push(p);
+  }
+  var few = scene.clientWidth < 600 ? 0.5 : 1;   // a phone gets half the stars
+  var i, r, p, k;
+  var knots = [];   // star clusters, strung along the arms
+  for (i = 0; i < 44; i++) { r = 0.14 + 0.7 * rnd(); knots.push(spot(r, arm(r, 0, 0.1), 0)); }
+  for (i = 0; i < 5000 * few; i++) {   // the disc: young blue stars in the arms and their clusters, older yellow ones between
+    r = dist();
+    if (rnd() < 0.7) {
+      p = spot(r, arm(r, 0, 0.24), bell() * 0.012);
+      if (rnd() < 0.35) { k = knots[i % knots.length]; p = { x: k.x + bell() * 0.02, y: bell() * 0.01, z: k.z + bell() * 0.02 }; }
+      shine(p, rnd() < 0.6 ? 0 : rnd() < 0.85 ? 1 : 4, 1);
+    } else shine(spot(r, rnd() * 6.3, bell() * 0.016), rnd() < 0.5 ? 2 : 3, 1);
+  }
+  for (i = 0; i < 1100 * few; i++) shine({ x: bell() * 0.07, y: bell() * 0.045, z: bell() * 0.07 }, rnd() < 0.6 ? 3 : 2);   // the core: old stars
+  for (i = 0; i < 3600 * few; i++) {   // the far sky: stars in every direction, too far away to ever come closer
+    var up = rnd() * 2 - 1;
+    p = spot(Math.sqrt(1 - up * up), rnd() * 6.3, up);
+    p.far = true;
+    shine(p, Math.floor(rnd() * 5), 2);
+  }
+  STARS.sort(function (a, b) { return a.c - b.c; });   // drawn colour by colour
+  puff(HAZE, spot(0, 0, 0), CREAM, 0.9, 0.1, true);    // the faint glow of the whole galaxy
+  puff(HAZE, spot(0, 0, 0), CREAM, 0.3, 0.42, true);   // the core …
+  puff(HAZE, spot(0, 0, 0), CREAM, 0.11, 0.6, true);   // … and its bright heart
+  for (i = 0; i < 420; i++) { r = dist(); puff(HAZE, spot(r, arm(r, 0, 0.15), 0), BLUE, 0.035 + 0.05 * rnd(), 0.07); }   // the glow of the arms
+  for (i = 0; i < 70; i++) { r = dist(); puff(HAZE, spot(r, rnd() * 6.3, 0), CREAM, 0.14 + 0.1 * rnd(), 0.028); }   // old stars between the arms
+  knots.forEach(function (k, i) {
+    puff(HAZE, { x: k.x, y: 0, z: k.z }, BLUE, 0.04, 0.16);
+    // every other cluster has a pink gas cloud, where stars are being born
+    if (i % 2) puff(GAS, { x: k.x + bell() * 0.012, y: 0, z: k.z + bell() * 0.012 }, PINK, 0.012 + 0.01 * rnd(), 0.6);
+  });
+  for (i = 0; i < 260; i++) {   // dust along the inner side of each arm
+    r = dist();
+    if (r > 0.16) puff(DUST, spot(r, arm(r, 0.24, 0.05), 0), DARK, 0.02 + 0.025 * rnd(), 0.28);   // not in the core: a hole there looks wrong
+  }
+
+  // Draws the sky for a picture of w by h pixels.
+  function drawSky(w, h) {
+    var k = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * k), H = Math.round(h * k);
+    if (sky.width !== W || sky.height !== H) { sky.width = W; sky.height = H; }
+    pen.setTransform(k, 0, 0, k, 0, 0);
+    pen.clearRect(0, 0, w, h);
+    var paper = !dark(), cam = Graph.camera(), e = cam.matrixWorld.elements;   // e: which way the camera looks, and where it is
+    var zoom = h / 2 / Math.tan(cam.fov * Math.PI / 360), X, Y, D;
+    var flat = Math.max(0.2, Math.abs(e[9]));   // how flat the disc looks from here: 1 from straight above, near 0 from the side
+    function see(p) {   // where a place is on screen (X, Y) and how far from the camera (D). False: not in the picture
+      var x = p.x, y = p.y, z = p.z;
+      if (!p.far) { x = x * reach - e[12]; y = y * reach - e[13]; z = z * reach - e[14]; }
+      D = -(x * e[8] + y * e[9] + z * e[10]);
+      if (D < 0.02) return false;
+      X = w / 2 + (x * e[0] + y * e[1] + z * e[2]) * zoom / D;
+      Y = h / 2 - (x * e[4] + y * e[5] + z * e[6]) * zoom / D;
+      return X > -w && X < 2 * w && Y > -h && Y < 2 * h;
+    }
+    function clouds(list, mode) {
+      pen.globalCompositeOperation = mode;
+      list.forEach(function (p) {
+        if (!see(p)) return;
+        var s = Math.min(p.s * reach * zoom / D, w + h), t = p.ball ? s : s * flat;
+        pen.globalAlpha = p.a * Math.min(1, D / (0.3 * reach));   // a cloud the camera flies into fades away
+        pen.drawImage(p.img, X - s, Y - t, s * 2, t * 2);
+      });
+    }
+    if (!paper) {
+      clouds(HAZE, 'lighter');           // light adds up
+      clouds(DUST, 'destination-out');   // dust takes light away
+      clouds(GAS, 'lighter');
+    } else pen.globalCompositeOperation = 'source-over';
+    var last = -1;
+    pen.fillStyle = ink;
+    STARS.forEach(function (p) {
+      if (!see(p)) return;
+      pen.globalAlpha = paper ? p.a * 0.38 : p.a;
+      if (p.img && !paper) { pen.drawImage(p.img, X - p.s, Y - p.s, p.s * 2, p.s * 2); return; }
+      if (!paper && p.c !== last) pen.fillStyle = 'rgb(' + TINT[last = p.c] + ')';
+      var s = p.img ? 2.4 : p.s;
+      pen.fillRect(X - s / 2, Y - s / 2, s, s);
+    });
+    pen.globalCompositeOperation = 'source-over';
+    pen.globalAlpha = 1;
+    return !paper;
+  }
+
+  // One fade for every line, from the gold of a Day to the blue of a Term.
+  var light = pen.createLinearGradient(0, 0, 1, 0);
+  light.addColorStop(0, '#ffe1ad');
+  light.addColorStop(0.48, 'rgba(194,208,245,0.52)');
+  light.addColorStop(1, '#afd5ff');
+  function drawLines(lit, now) {
+    pen.strokeStyle = lit ? light : ink;
+    links.forEach(function (l, i) {
+      var a = l.source.screen, b = l.target.screen;
+      // ponytail: the curve is drawn on screen, so it vanishes when either dot goes behind the camera.
+      if (!a || !b) return;
+      var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      var on = l.source.key === sel || l.target.key === sel;
+      // Turn and stretch the same short curve to join the dots. Keep its width in pixels.
+      pen.save();
+      pen.transform(dx, dy, -dy, dx, a.x, a.y);
+      pen.beginPath();
+      pen.moveTo(0, 0);
+      pen.quadraticCurveTo(0.5, l.bend, 1, 0);
+      if (lit && on) {   // a little scattered light along the selected line
+        pen.lineWidth = 5 / len;
+        pen.globalAlpha = 0.16;
+        pen.stroke();
+      }
+      pen.lineWidth = (on ? 1.7 : 1) / len;
+      pen.globalAlpha = on ? 1 : sel ? 0.14 : lit ? 0.68 : 0.46;
+      pen.stroke();
+      if (lit && on && !still) {   // a point of light following the same curve
+        var t = (now / 3200 + i * 0.38) % 1, s = 10 / len;
+        pen.drawImage(GLINT[2], t - s, 2 * l.bend * t * (1 - t) - s, s * 2, s * 2);
+      }
+      pen.restore();
+    });
+  }
 
   function resize() {
     if (!Graph) return;
@@ -559,15 +704,15 @@ h2:focus { outline: none; }
 
   function build() {
     Graph = new ForceGraph3D(document.getElementById('graph'), { controlType: 'orbit' })
-      .backgroundColor('rgba(0,0,0,0)')   // see-through: the page's own background and the big word show
+      .backgroundColor('rgba(0,0,0,0)')
       .nodeId('key')
       .nodeLabel(null)
-      .nodeRelSize(REL)
-      .nodeOpacity(1)
-      .nodeResolution(32)
-      .linkOpacity(0.6)
-      .linkDirectionalParticleWidth(1.4)
-      .linkDirectionalParticleSpeed(0.007)
+      // Draw the dots and lines on the sky. Keep a clear sphere for the pointer to hit.
+      .nodeRelSize(1)
+      .nodeOpacity(0)
+      .nodeResolution(12)
+      .nodePositionUpdate(function (obj, pos, n) { n.hit = obj; })
+      .linkVisibility(false)
       .showNavInfo(false)
       .warmupTicks(still ? 300 : 150)   // settle the layout before the first picture
       .cooldownTicks(still ? 0 : Infinity)
@@ -578,14 +723,24 @@ h2:focus { outline: none; }
       .graphData({ nodes: nodes, links: links });
     Graph.d3Force('link').distance(60);     // room for the name tags between dots
     Graph.d3Force('charge').strength(-110);
+    Graph.d3Force('disc', function (alpha) {   // the dots are stars of the galaxy: they are drawn toward its disc
+      var hole = 12 * Math.sqrt(nodes.length);   // … and stay out of its bright core, where a name could not be read
+      nodes.forEach(function (n) {
+        var r = Math.hypot(n.x, n.z) || 1;
+        n.vy -= n.y * 0.08 * alpha;   // gently: a thick disc keeps the names from lining up
+        if (r < hole) { n.vx += n.x / r * (hole - r) * alpha; n.vz += n.z / r * (hole - r) * alpha; }
+      });
+    });
+    // Look down on the disc at an angle, as most galaxies are seen. Only the direction counts
+    // here: fit() sets the distance.
+    var z0 = Graph.camera().position.z;
+    Graph.cameraPosition({ x: 0, y: z0 * 0.9, z: z0 });
     ctl = Graph.controls();
     ctl.enableDamping = true;    // the picture glides to a stop instead of halting
     ctl.dampingFactor = 0.08;
     ctl.autoRotate = !still;     // it turns slowly until you touch it
     ctl.autoRotateSpeed = 0.5;
     ctl.addEventListener('start', function () { ctl.autoRotate = false; });
-    var sun = Graph.lights()[1];   // the library's one directed light, straight above by default
-    if (sun) sun.position.set(-0.6, 1, 0.8);   // from the upper left instead, for rounder-looking dots
     resize();
 
     var fitted = false;
@@ -593,7 +748,13 @@ h2:focus { outline: none; }
       if (fitted) return;
       fitted = true;
       // One frame later: the library moves the dots to their places only after this callback.
-      requestAnimationFrame(function () { fit(1600); });
+      requestAnimationFrame(function () {
+        // The galaxy goes around the dots. The layout keeps the middle of the dots at 0, 0, 0,
+        // which is the middle of the galaxy too; it reaches a good twice as far as the farthest dot.
+        nodes.forEach(function (n) { reach = Math.max(reach, Math.hypot(n.x, n.y, n.z)); });
+        reach = Math.max(160, reach * 2.2);
+        fit(1600);
+      });
     }
     Graph.onEngineTick(firstFit).onEngineStop(firstFit);
     var reset = document.getElementById('reset');
@@ -601,44 +762,77 @@ h2:focus { outline: none; }
     reset.addEventListener('click', function () { fit(900); });
   }
 
-  // Keep each name tag just under its dot, and the corner marks around the selected dot,
-  // while the picture turns. Where two tags would cover each other, only the more important
-  // one is shown: the selected dot first, then the dots joined to it, then Days, then whatever is nearest.
+  function drawDots(lit, zoom) {
+    for (var i = order.length - 1; i >= 0; i--) {   // the selected dot goes on top
+      var n = order[i], p = n.screen;
+      if (!p) continue;
+      // Grow slowly with zoom so a distant dot stays visible and a close one fits on a phone.
+      var scale = zoom / n.depth;
+      p.r = n.radius * Math.max(0.8, Math.min(2.4, Math.sqrt(scale)));
+      if (n.hit) n.hit.scale.setScalar(Math.max(6, p.r) / scale);   // allow a tap in the bloom too
+      pen.globalAlpha = n.dim ? 0.28 : 1;
+      var day = n.kind === 'day';
+      if (lit) {
+        var s = p.r * (day ? 12 : 6);   // the needles of a Day reach twice as far as its bloom
+        pen.drawImage(day ? DAY : TERM[n.tint % TERM.length], p.x - s, p.y - s, s * 2, s * 2);
+      } else {
+        pen.fillStyle = day ? ochre : ink;
+        pen.beginPath();
+        pen.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
+        pen.fill();
+      }
+    }
+  }
+
+  // Keep each name tag just under its dot (or just above it), and the corner marks around the
+  // selected dot, while the picture turns. Where two tags would still cover each other, only the more
+  // important one is shown: the selected dot first, then the dots joined to it, then Days, then whatever is nearest.
   // ponytail: every tag is moved and compared with the others on every frame, which is fine
   // up to a few hundred dots. Beyond that, show tags only for the selected dot and its neighbours.
   var order = nodes.slice();
-  function place() {
+  function place(now) {
     if (!Graph) return;
     requestAnimationFrame(place);
+    if (!reach) return;
+    var lit = drawSky(Graph.width(), Graph.height());
     var cam = Graph.camera(), eye = cam.position, at = ctl.target;
     var fx = at.x - eye.x, fy = at.y - eye.y, fz = at.z - eye.z, flen = Math.hypot(fx, fy, fz) || 1;
     var zoom = Graph.height() / 2 / Math.tan(cam.fov * Math.PI / 360);   // pixels per unit at depth 1
     var near = Infinity, far = 0, picked = byKey[sel];
     nodes.forEach(function (n) {   // depth: how far in front of the camera the dot is
       n.depth = n.x === undefined ? -1 : ((n.x - eye.x) * fx + (n.y - eye.y) * fy + (n.z - eye.z) * fz) / flen;
-      if (n.depth > 0) { near = Math.min(near, n.depth); far = Math.max(far, n.depth); }
-      n.rank = (n === picked ? 0 : n.key === hotKey ? 1 : picked && close(n) ? 2 : n.kind === 'day' ? 3 : 4) * 1e6 + n.depth;
+      n.screen = n.depth > cam.near && n.depth < cam.far ? Graph.graph2ScreenCoords(n.x, n.y, n.z) : null;
+      if (n.screen) { near = Math.min(near, n.depth); far = Math.max(far, n.depth); }
+      n.rank = (n === picked ? 0 : n.key === hotKey ? 1 : picked && !n.dim ? 2 : n.kind === 'day' ? 3 : 4) * 1e6 + n.depth;
     });
     order.sort(function (a, b) { return a.rank - b.rank; });
-    lock.hidden = !picked || picked.depth <= 0;
+    drawLines(lit, now);
+    drawDots(lit, zoom);
+    lock.hidden = !picked || !picked.screen;
     var placed = [];   // the tags shown so far in this frame
     order.forEach(function (n) {
-      n.tag.hidden = n.depth <= 0;
+      var p = n.screen;
+      n.tag.hidden = !p;
       if (n.tag.hidden) return;
       var on = n === picked;
-      var p = Graph.graph2ScreenCoords(n.x, n.y, n.z);
-      var radius = REL * Math.cbrt(size(n)) * zoom / n.depth;   // the dot's radius on screen
-      var fade = (1 - 0.5 * (n.depth - near) / (far - near || 1)) * (picked && !close(n) ? 0.4 : 1);   // farther, or not joined: fainter
+      var fade = (1 - 0.5 * (n.depth - near) / (far - near || 1)) * (n.dim ? 0.4 : 1);   // farther, or not joined: fainter
       if (!n.w) { n.w = n.tag.offsetWidth; n.h = n.tag.offsetHeight; }   // measured once
-      var x = p.x - n.w / 2, y = p.y + radius + (on ? 20 : 6);
-      var free = placed.every(function (b) { return x > b.x + b.w + 2 || x + n.w + 2 < b.x || y > b.y + b.h + 2 || y + n.h + 2 < b.y; });
+      var x = p.x - n.w / 2, gap = p.r + (on ? 20 : 6), y, free;
+      // Under the dot, or above it when there is no room under it. A tag stays on the side it
+      // is on for as long as it has room there, so it does not jump back and forth.
+      [n.up, !n.up].some(function (up) {
+        y = up ? p.y - gap - n.h : p.y + gap;
+        free = placed.every(function (b) { return x > b.x + b.w + 2 || x + n.w + 2 < b.x || y > b.y + b.h + 2 || y + n.h + 2 < b.y; });
+        if (free) n.up = up;
+        return free;
+      });
       if (free) placed.push({ x: x, y: y, w: n.w, h: n.h });
       n.tag.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)';
       n.tag.style.opacity = !free ? 0 : on ? 1 : (0.3 + 0.7 * fade).toFixed(2);   // names stay readable at the back
       n.tag.style.pointerEvents = free ? '' : 'none';
       n.tag.style.zIndex = on ? 100000 : Math.max(1, Math.round(50000 - n.depth));
       if (on) {
-        var s = Math.round(radius * 2 + 24);
+        var s = Math.round(p.r * 2 + 24);
         lock.style.width = lock.style.height = s + 'px';
         lock.style.transform = 'translate(' + (p.x - s / 2).toFixed(1) + 'px, ' + (p.y - s / 2).toFixed(1) + 'px)';
       }
@@ -646,7 +840,6 @@ h2:focus { outline: none; }
   }
 
   function done(problem) {   // the picture is there, or it is not coming
-    ready = true;
     cap.hidden = !problem;
     if (problem) {   // no picture: the name tags become a plain list, so the page still works
       Graph = null;
@@ -664,10 +857,8 @@ h2:focus { outline: none; }
 
   // The library's own script tag, below, calls one of these two.
   window.startGraph = function () {
-    setTimeout(function () {   // let the count reach its end first
-      try { build(); } catch (error) { done('The picture could not be drawn here (' + (error.message || error) + '). Every Day and Term is still listed.'); return; }
-      done();
-    }, still ? 0 : Math.max(0, 700 - (performance.now() - t0)));
+    try { build(); } catch (error) { done('The picture could not be drawn here (' + (error.message || error) + '). Every Day and Term is still listed.'); return; }
+    done();
   };
   window.failGraph = function () {
     done('The picture needs a drawing library from the internet, and it did not load. ' +
