@@ -177,7 +177,7 @@ By hand, in Telegram and the browser:
 ## Checked against the Hermes documentation (19 Nov 2026)
 
 1. **Connecting the script: confirmed.** A Hermes skill is a folder with a `SKILL.md` instruction file and an optional `scripts/` folder. Hermes runs a bundled script through its `terminal` tool, and `${HERMES_SKILL_DIR}` in `SKILL.md` points at the skill's own folder. So `skill/` in this repository is a Hermes skill.
-2. **Voice: confirmed.** Hermes transcribes Telegram voice messages itself and hands the text to the agent. It offers three transcription providers: `local` (faster-whisper on this machine, no key), `groq` and `openai`. This spec uses `local`, so audio never leaves the PC.
+2. **Voice: confirmed.** Hermes transcribes Telegram voice messages itself and hands the text to the agent, as the transcript in double quotes and nothing else (checked on 19 Dec 2026). It offers three transcription providers: `local` (faster-whisper on this machine, no key), `groq` and `openai`. This spec uses `local`, so audio never leaves the PC.
 3. **Windows: confirmed.** Hermes runs natively on Windows 10 and 11, without WSL.
 
 Settled during setup, because the documentation does not state them (19 Dec 2026):

@@ -1,7 +1,7 @@
 ---
 name: meetup
 description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), corrects or changes a Note or Term ("that's LangGraph", "sorry, it's CrewAI", "rename X to Y", "X and Y are the same", "delete that Note"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.5.2
+version: 0.5.3
 platforms: [windows]
 ---
 
@@ -23,6 +23,7 @@ Every message is a Note unless it is a question or a request to you. Capture sta
 
 1. **Kind and text.**
    - If the message reports that a voice message could not be transcribed or was empty, save nothing and ask the user to resend it or type the Note. Do not save the failure notice or audio path as a Note; neither contains the intended words.
+   - `voice`: Hermes hands over a transcribed voice message as the transcript in one pair of double quotes and nothing else, like `"Pydantic AI makes typed agents easy."`. Save the words inside the quotes, without the quotes, exactly as transcribed: a misheard word stays, and the user can correct it.
    - `link`: the message is only a URL. Save the URL exactly as sent, including its original capitalization.
    - `text`: anything else. Save the message exactly as sent, including typos; normalization applies to Term names, not Note text.
 2. **Existing Terms.** Run `python "${HERMES_SKILL_DIR}/scripts/meetup.py" terms`.
