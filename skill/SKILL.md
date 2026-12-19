@@ -1,7 +1,7 @@
 ---
 name: meetup
 description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), corrects or changes a Note or Term ("that's LangGraph", "sorry, it's CrewAI", "rename X to Y", "X and Y are the same", "delete that Note"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.5.0
+version: 0.5.2
 platforms: [windows]
 ---
 
@@ -108,7 +108,7 @@ If no Note in the list fits, run `recent --n 50` once. If still none fits, ask w
 3. Work out the Terms, starting from the Note's `terms` in the `recent` output. Keep the Terms the correction does not touch. Drop the junk Terms made from the wrong words (those that do not name the right thing), and never pass them again, even though `terms` still lists them. A Term that already names the right thing stays. Add the Terms of the right words: run `terms` and reuse an existing one when it means the same, otherwise make a new one and describe it as in "Capture a Note" step 4. The Note is linked to exactly the Terms you pass.
 4. Run `correct` with the Note's `id`, one `--term` per Term and one `--describe` per new Term that has a description:
 
-       python "${HERMES_SKILL_DIR}/scripts/meetup.py" correct 9 --text 'We compared LangGraph and CrewAI' --term 'LangGraph' --term 'CrewAI' --describe 'CrewAI' 'An open-source Python framework for orchestrating teams of AI agents.'
+       python "${HERMES_SKILL_DIR}/scripts/meetup.py" correct 42 --text 'Haystack works well for search pipelines' --term 'Haystack' --describe 'Haystack' 'An open-source Python framework for building search pipelines with language models.'
 
 5. Reply `Changed. "<old words>" → "<new words>". Now linked to <Terms>.`
    - The quoted words are only those that changed between `old_text` and `new_text`, as whole words. When most of the text changed, quote both texts in full.
@@ -143,7 +143,7 @@ Merge only when both names are existing Terms and are spellings or abbreviations
 1. Run `recent` and find the Note.
 2. Run `delete` with its `id`:
 
-       python "${HERMES_SKILL_DIR}/scripts/meetup.py" delete 9
+       python "${HERMES_SKILL_DIR}/scripts/meetup.py" delete 42
 
 3. Reply `Deleted. "<text>".` When `removed_terms` is not empty, add `Removed <names>.`
 

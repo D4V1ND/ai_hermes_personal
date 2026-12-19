@@ -180,10 +180,10 @@ By hand, in Telegram and the browser:
 2. **Voice: confirmed.** Hermes transcribes Telegram voice messages itself and hands the text to the agent. It offers three transcription providers: `local` (faster-whisper on this machine, no key), `groq` and `openai`. This spec uses `local`, so audio never leaves the PC.
 3. **Windows: confirmed.** Hermes runs natively on Windows 10 and 11, without WSL.
 
-Still to settle during setup, because the documentation does not state them:
+Settled during setup, because the documentation does not state them (19 Dec 2026):
 
-- the exact folder where my own skills go on Windows (expected: `%LOCALAPPDATA%\hermes\skills\`);
-- the setting that selects the transcription provider.
+- **Skills folder:** my own skills go in `%LOCALAPPDATA%\hermes\skills\`, so this skill lives in `%LOCALAPPDATA%\hermes\skills\meetup\`. It is a copy of `skill/`, kept read-only (plan, Task 2.2).
+- **Transcription provider:** `stt.provider` in `%LOCALAPPDATA%\hermes\config.yaml`, set with `hermes config set stt.provider local`. Set this way, Hermes never falls back to a cloud provider; left out, it would try the cloud providers when `local` is missing. The `local` provider needs faster-whisper, installed with `hermes pm install --extra stt-whisper` and a gateway restart. The first voice message downloads the Whisper `base` model (about 150 MB).
 
 One assumption remains mine: the time a Note is saved is close enough to the time I sent it. If the PC is off and the message arrives later, the Note lands on the later Day.
 
