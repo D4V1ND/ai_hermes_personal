@@ -125,6 +125,21 @@ class EditTest(StoreTest):
         self.assertEqual(self.note_texts(), ["LangGraph", "LangGraph"])  # the old text is gone
         self.assertEqual(self.term_names(), ["LangGraph"])
 
+    def test_corrected_and_deleted_text_is_gone_from_the_file_too(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "meetup.db"
+            db = meetup.connect(path)
+            with db:
+                wrong = meetup.save_note(db, "voice", "Quorvexa toolkit", ["Quorvexa"], datetime(2026, 12, 3, 19, 20))
+                gone = meetup.save_note(db, "text", "Zorblax demo", ["Zorblax"], datetime(2026, 12, 3, 19, 25))
+            with db:
+                meetup.correct_note(db, wrong["note_id"], "CrewAI", ["CrewAI"])
+                meetup.delete_note(db, gone["note_id"])
+            db.close()
+            data = path.read_bytes()
+            for word in (b"Quorvexa", b"Zorblax"):
+                self.assertNotIn(word, data)
+
     def test_renaming_a_term_rewrites_its_notes_and_clears_the_description(self) -> None:
         meetup.save_note(self.db, "text", "tried Land Graph today", ["Land Graph"],
                          descriptions={"Land Graph": "Wrong."})
