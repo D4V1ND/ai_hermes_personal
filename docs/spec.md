@@ -82,17 +82,17 @@ After any edit, a Term that no Note points to is removed.
 ### Graph View
 
 - A single HTML file, written into the data folder and rewritten after every change. I open it in a browser on the PC.
-- The picture is 3D. Every Day is one dot (orange, larger) and every Term is one dot (smaller, in the text colour: white on the dark theme, black on the light one). A line joins a Term to each Day it came up on. The dots arrange themselves. I can turn the picture, zoom, and drag a dot.
-- Each dot has a name tag with the legend's key (a square for a Day, a circle for a Term) and a catalogue number: D01, D02 and so on for Days in date order, T01, T02 and so on for Terms in the order they first came up.
+- The picture is 3D, and the dots sit in a spiral galaxy that the page draws itself. Every Day is one larger star, white-hot with a gold glow, that grows with its number of Notes. Every Term is one smaller star, tinted from ice blue to violet, that grows with the number of Days it came up on. A line joins a Term to each Day it came up on. The dots arrange themselves. I can turn the picture, zoom, and drag a dot.
+- Each dot has a name tag with the legend's key (a square for a Day, a circle for a Term) and a catalogue number: D01, D02 and so on for Days in date order, T01, T02 and so on for Terms in the order they first came up. Where two name tags would cover each other, the less important one hides until there is room (the selected dot comes first, then the dots joined to it, then Days).
 - The page opens on the Index, a list of every Day and Term. Clicking a dot, its name tag or its line in the Index shows that entry. A Day shows its Timeline, as in the Telegram answer. A Term shows its description and the Notes it came up in. Clicking empty space, pressing Escape or clicking "Index" goes back.
-- What the page shows follows the approved example page ("Graph View Example"): the picture, a legend, the counts, and a panel for the clicked dot. How it looks does not. The page has its own design, set like a printed index: black and white with orange as the only colour, the picture on the left and the panel on the right (below the picture on a phone). The dark and the light theme follow the PC's setting, and a button switches between them.
+- What the page shows follows the approved example page ("Graph View Example"): the picture, a legend, the counts, and a panel for the clicked dot. How it looks does not. The page has its own design: a night sky that looks like a telescope picture (plan, Decision 5), with the picture on the left and the panel on the right (below the picture on a phone). The light theme is the same sky as a printed star chart: ink dots on paper, ochre for a Day, no glow. The dark and the light theme follow the PC's setting, and a button switches between them.
 - The page only shows. Nothing I do on it is saved. Changes are made by chat (see Edit).
 
 ## Tech Stack
 
 - Python 3, standard library only (`sqlite3`, `argparse`, `json`, `datetime`, `unittest`). No packages to install.
 - SQLite, one file. Three tables: `notes` (id, saved_at, day, kind, text), `terms` (id, name, description), `note_terms` (note_id, term_id).
-- Graph View: one HTML file with the data embedded, plus one graph-drawing JavaScript library loaded from a CDN. The library is chosen in the plan.
+- Graph View: one HTML file with the data embedded, plus one graph-drawing JavaScript library loaded from a CDN. The library is chosen in the plan. The page also loads the Geist fonts from Google Fonts. No Note text is sent, and without them the page uses the PC's own fonts.
 - Hermes, running natively on Windows, with its Telegram connection and its `local` voice transcription. It is set up outside this repository.
 
 ## Commands
