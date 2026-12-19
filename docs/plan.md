@@ -2,9 +2,9 @@
 
 ## Context
 
-The [spec](spec.md) is finished and committed on branch `first-version` (commit `c6ba299`). No code exists yet. This plan rolls the spec out in **five phases, one per part of the spec, in the spec's build order**. Every phase ends at a **checkpoint**: a fixed list of things that must be true before the next phase starts. Work stops at each checkpoint until you confirm it.
+The [spec](spec.md) was finished and committed on branch `first-version` (commit `c6ba299`) before any code existed. Phases 1 to 5 roll it out, **one per part of the spec, in the spec's build order**. Phase 6, added on 19 Dec 2026, moves the finished version to the VPS. Every phase ends at a **checkpoint**: a fixed list of things that must be true before the next phase starts. Work stops at each checkpoint until you confirm it.
 
-Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEXT.md`. "Criterion 1" to "Criterion 13" are the Success Criteria in the spec.
+Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEXT.md`. "Criterion 1" to "Criterion 15" are the Success Criteria in the spec.
 
 ## Overview
 
@@ -16,6 +16,7 @@ Words in capitals (Note, Term, Day, Timeline, Graph View) are defined in `CONTEX
 | 3 | `lookup` | Claude, you try it | Criterion 11 holds in Telegram |
 | 4 | `edit` | Claude, you try it | Criterion 12 holds in Telegram |
 | 5 | `graph-view` | Claude, you look at it | Criterion 13 holds in the browser |
+| 6 | `vps` | Claude over SSH; you type sudo and sign in where needed | Criteria 1 to 12, 14 and 15 hold on the VPS |
 
 Phase 5 only needs Phase 1. If your Hermes setup is not ready when Phase 1 ends, Phase 5 moves forward and Phases 2 to 4 follow after it.
 
@@ -43,6 +44,8 @@ This is the contract between Hermes and `meetup.py`. Every command prints JSON. 
 | `merge A B [--keep NAME]` | Makes two Terms one. The older keeps its name unless `--keep` says otherwise | 1 |
 | `delete NOTE_ID` | Removes a Note | 1 |
 | `graph` | Writes `graph.html` into the data folder | 5 |
+| `link` | Returns the Graph View's secret link | 6 |
+| `new-link` | Gives the Graph View a new secret link; the old one stops working | 6 |
 
 `--at` sets the save time by hand. It exists so the example data (Notes on 12 Nov and 3 Dec) can be loaded for Criterion 13.
 
@@ -57,7 +60,7 @@ skill/SKILL.md                      instructions for Hermes
 tests/test_meetup.py                one test per rule
 ```
 
-The database (`meetup.db`) and `graph.html` live in the folder named by `$env:MEETUP_DATA`, never in the repository.
+The database (`meetup.db`) and `graph.html` live in the folder named by `$env:MEETUP_DATA`, never in the repository. On the VPS, `MEETUP_DATA` is set in Hermes's `.env`, and the published copy of the page lives in its `site/` subfolder.
 
 ---
 
@@ -213,10 +216,131 @@ Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026
   - The skill's correct and delete examples used a real Note's text and id. Skill 0.5.2 uses a made-up one, so a copied example cannot touch real data.
 - [ ] You decide whether to merge into `main`. PRs #4, #6 and #7 were merged into their stacked branches (`capture`, `lookup`, `edit`), so `main` still lacks Phases 3 to 5. The final checkpoint PR brings all of it to `main`.
 
+## Phase 6: `vps`
+
+Added on 19 Dec 2026, after the first version was done. Hermes and the skill move from the PC to my Linux VPS (2 vCPU, 4 GB RAM, 64 GB HDD, no provider backup), which starts with an empty database. The Graph View gets a secret link ([ADR 0003](adr/0003-graph-view-at-a-secret-link.md)). The tests for Criteria 1 to 8 run there, Criteria 9 to 12 are tested again in Telegram, and the new Criteria 14 and 15 are added. Criterion 13 uses the example data, so it stays checked on the PC.
+
+In this phase, "your user" is the admin user you log in to the VPS with. The PC reaches it through the SSH alias `meetup-vps`, and Hermes's own user through `meetup-hermes`. The VPS's address, the user names, the Tailscale names and the time zone stay out of this public repository.
+
+Tailscale is a service that joins your devices into a private network. Its Funnel feature makes one folder on the VPS reachable from the public internet through Tailscale's servers, at a free HTTPS address like `https://vps.example.ts.net`. In the commands below, `<tailnet>` stands for your Tailscale network's name, shown on Tailscale's admin page. Funnel needs no incoming port: visitors reach the page through Tailscale's servers.
+
+**Decided (settled in a Q&A on 19 Dec 2026):**
+
+1. **Graph View:** Funnel publishes one folder, `site/` inside the data folder. That folder holds only an empty `index.html` and the page under a long random name. The empty `index.html` also stops Tailscale from showing a list of the folder's files. The database sits one folder up, outside what is served. Changing the link renames the page, so Hermes needs no rights in Tailscale. Only your user controls Tailscale. If Hermes's user could control it (Tailscale calls that being its "operator"), Hermes's agent could publish any file on the server, the database included.
+
+   ```
+   /home/hermes/meetup-data/      the data folder (MEETUP_DATA), never served
+   ├── meetup.db
+   ├── graph.html                 the page, as on the PC
+   └── site/                      the only folder Tailscale serves
+       ├── index.html             empty
+       └── k3V9qLm2XyP8.html      the page under its secret name (made-up example)
+   ```
+
+2. **Time zone:** the VPS clock is set to your home time zone with `timedatectl`. No code changes. Hermes's own `timezone` setting stays empty, so it follows the clock.
+3. **No backup for now.** Known risk: a broken disk loses every Note. `hermes backup` would not help either, because the data folder is outside Hermes's folder.
+4. **The VPS starts with an empty database.** The PC keeps its copy as it is.
+5. **The PC's bot stops for good.** Two machines polling one bot knock each other off: Telegram answers "409 Conflict", and each Note lands on whichever machine fetched it. Hermes stays installed on the PC, but its `.env` loses the bot token, because any Hermes window there could otherwise start a gateway that polls again.
+6. **Hermes starts fresh, settings only** (listed below the tasks). Its memory and chat history from testing stay on the PC. It signs in to OpenAI again with a device code, because two machines sharing one sign-in can log each other out.
+7. **Voice:** local Whisper `small` on the CPU, with Term names as spelling hints, so the audio stays on the VPS. If `small` is too slow or keeps mishearing, fall back to `base`. OpenAI's speech-to-text stays a later option and its own decision: it sends the audio to OpenAI and needs an API key that you would paste.
+8. **Hermes runs as its own Linux user `hermes`, without admin rights,** because its agent runs shell commands. Claude does the server work over SSH and shows each step. Admin steps (`sudo`) run in a Terminal tab, where you type your password yourself.
+9. **The skill's copy lives in `/opt/meetup-skills/meetup` and belongs to your user.** Hermes's user can read it but not write it. This replaces the read-only lock from Phase 2, which does not hold on Linux: there, Hermes's file writer replaces a read-only file whenever the folder itself is writable. One gap stays: a copy anywhere in Hermes's own skills folder (`~/.hermes/skills`) that is named `meetup`, by its folder or by `name: meetup` in its `SKILL.md`, would win over this one, and Hermes's agent can write there. The deploy command and Checkpoint 6 check that none exists.
+
+**Tasks:**
+
+| Task | Who | Work |
+|---|---|---|
+| 6.1 | Claude | `meetup.py`: two commands. `new-link` gives the published page a new random name in `$MEETUP_DATA/site/`. The first time, it also makes the folder and the empty `index.html`. It returns the link, built from `$MEETUP_SITE_URL` (like `https://vps.example.ts.net`, no slash at the end). `link` returns the current link, or the error `No graph link yet. Say "new graph link" to make one.` `link` joins the commands that only read, so it never rewrites the page. Every page write goes to a temporary file in the data folder first (not served, same disk) and is then swapped in with `os.replace`, so a visitor never gets half a page and never sees the temporary file. One test: new link, save, page updated, new link again, old name gone, and the folder holds only the two files |
+| 6.2 | Claude | `graph_template.html`: `<meta name="robots" content="noindex">` (search engines skip the page) and `<meta name="referrer" content="no-referrer">` (other sites the page loads from are not told its address) |
+| 6.3 | Claude | `SKILL.md` 0.6.0: drop `platforms: [windows]`, which hides the skill on Linux. Add "graph link" and "new graph link" with the spec's replies, and add both requests to the `description:` line, which Hermes reads to decide when to use the skill. The command that transcribes a voice message you replied to uses `small` |
+| 6.4 | You, then Claude | SSH key: you run the two commands below once, typing your VPS password. Press Enter at the passphrase prompt, because Claude's SSH commands cannot type one. If your existing key has a passphrase, load it once into Windows' key agent instead (`Start-Service ssh-agent; ssh-add`; starting the service may need an admin PowerShell), and Claude runs its SSH commands from PowerShell, whose `ssh` uses that agent. Claude then adds the `meetup-vps` alias to `~/.ssh/config` on the PC and reads the system's name from `/etc/os-release`. The steps assume Ubuntu or Debian |
+| 6.5 | Claude, you type sudo | Base system: the time zone. The packages `git rsync curl libatomic1` (the last is a system library that the Node.js bundled with Hermes needs and minimal images lack). The user `hermes`, with no password and no sudo, and this PC's key for it (alias `meetup-hermes`). `loginctl enable-linger hermes`, so Hermes's background service runs without anyone logged in and starts at boot |
+| 6.6 | Claude, you type sudo | Skill: clone the public repository into your home folder, create `/opt/meetup-skills` and make it yours, deploy with the command below, and run the tests on the VPS |
+| 6.7 | Claude, you paste and sign in | Hermes, as `hermes`: the installer with `--non-interactive`, which starts no gateway yet, then `hermes pm install --extra stt-whisper`. The settings below. You paste `TELEGRAM_ALLOWED_USERS` into `.env` (the bot token comes later, in 6.9), then sign in with `hermes auth add openai-codex` and type the code it shows on your phone. Claude's one-off SSH commands call `~/.local/bin/hermes` by its full path, because a one-off command does not read the shell setup that puts it on the PATH |
+| 6.8 | Claude, you type sudo and sign in | Tailscale: install with the official script, then `sudo tailscale up --hostname=<a neutral name>`. You open the login link it prints, and create a Tailscale account if you have none. The name must be neutral, because turning on HTTPS publishes it in public certificate logs (public lists of every HTTPS address that gets a certificate); only the page's name stays secret. Claude adds `MEETUP_SITE_URL` to Hermes's `.env`, makes the first link with the command below, and checks that `site/` holds `index.html` and one page. Then `sudo tailscale funnel --bg /home/hermes/meetup-data/site`. The first time, you approve Funnel and HTTPS in the browser |
+| 6.9 | Claude, you watch | Switch-over, in this order. On the PC: close every Hermes window (chat, terminal interface, desktop app), take `TELEGRAM_BOT_TOKEN` out of Hermes's `.env`, run `hermes gateway stop` and `hermes gateway uninstall`, and check that `schtasks /Query /TN Hermes_Gateway` fails and the process check below finds nothing. Only then, on the VPS: you paste `TELEGRAM_BOT_TOKEN` into Hermes's `.env`, and Claude runs `hermes gateway install`, which sets Hermes up as a background service of the `hermes` user. Until the token is there, no Hermes window on the VPS can start a bot by accident. Messages sent in between are kept, because `drop_pending_on_cold_boot` is `false` |
+
+The SSH key (6.4), in PowerShell on the PC. The first line makes a key only if the PC has none. The second appends the PC's public key to the VPS user's list of allowed keys:
+
+```powershell
+if (-not (Test-Path "$env:USERPROFILE\.ssh\id_ed25519.pub")) { ssh-keygen -t ed25519 }
+Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub" | ssh <your user>@<VPS address> "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Hermes's settings on the VPS (6.7). Single values are set with `hermes config set`. Two are edited by hand: the channel prompt, because its key is the chat's id, and `skills.external_dirs`, because `hermes config set` would store a list as one string. `/opt/meetup-skills` is the parent folder; Hermes looks inside it for skill folders:
+
+```yaml
+model:
+  default: "gpt-6.1-sol"
+  provider: "openai-codex"
+display:
+  busy_input_mode: queue
+platforms:
+  telegram:
+    extra:
+      drop_pending_on_cold_boot: false
+      channel_prompts:              # copied from the PC, under the chat's id
+        "<chat id>": This chat is only for meetup Notes. ...
+stt:
+  provider: local
+  language: en
+  local:
+    model: small
+    device: cpu                     # the VPS has no graphics card
+    compute_type: int8
+    initial_prompt: "Pydantic AI, LangGraph, CrewAI, MCP, RAG, Fine-tuning."   # refreshed by hand when it matters
+skills:
+  external_dirs:
+    - /opt/meetup-skills
+```
+
+Hermes's `.env` on the VPS:
+
+```
+TELEGRAM_ALLOWED_USERS=...                         # you paste it (6.7)
+MEETUP_DATA=/home/hermes/meetup-data
+MEETUP_SITE_URL=https://<name>.<tailnet>.ts.net    # added in 6.8
+TELEGRAM_BOT_TOKEN=...                             # you paste it (6.9)
+```
+
+The first link (6.8), as `hermes`. Only Hermes itself reads `.env`, so a command run by hand gets the same two values in front:
+
+```bash
+MEETUP_DATA=/home/hermes/meetup-data MEETUP_SITE_URL=https://<name>.<tailnet>.ts.net python3 /opt/meetup-skills/meetup/scripts/meetup.py new-link
+```
+
+After every change to `skill/`, deploy it from the PC this way. `chmod -R go-w` means nobody but the owner may write. The second command checks that Hermes has no copy of its own, under any folder name:
+
+```powershell
+ssh meetup-vps "cd ~/ai_hermes_personal && git pull --ff-only && rsync -a --delete --exclude __pycache__ skill/ /opt/meetup-skills/meetup/ && chmod -R go-w /opt/meetup-skills && diff -r -x __pycache__ skill /opt/meetup-skills/meetup && echo deployed"
+ssh meetup-hermes "! grep -rlsx 'name: meetup' ~/.hermes/skills && ! find ~/.hermes/skills -type d -name meetup | grep -q . && echo no local copy"
+```
+
+The clone follows this phase's branch until it is merged, then `main`.
+
+The process check on the PC (6.9). The Windows gateway runs as `python.exe` (or `pythonw.exe`), not as a program called `hermes`, so it is found by its command line:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" | Where-Object CommandLine -like '*hermes_cli*gateway*' | Select-Object ProcessId, Name
+```
+
+**Checkpoint 6**
+- [ ] The tests pass on the PC and on the VPS (`python3 -m unittest discover -s tests` in the clone).
+- [ ] Only the VPS answers: the PC's task `Hermes_Gateway` is gone, the process check finds no gateway on the PC, and the PC's Hermes `.env` has no bot token.
+- [ ] Hermes's user cannot change the skill: as `hermes`, writing or renaming a file in `/opt/meetup-skills/meetup` is refused. After the Telegram tests, the second deploy command still prints `no local copy`.
+- [ ] The `python` that Hermes's terminal finds can import `faster_whisper`. Claude checks it with the folder list (`PATH`) of the running gateway.
+- [ ] Criteria 9 to 12 hold in Telegram on the VPS. For voice, the gateway log shows how long `small` takes for a short message, and `free -h` shows the memory left while it runs. If it is too slow or keeps mishearing, fall back to `base` and note it here.
+- [ ] The time a Note was saved, as its Day's Timeline shows it, matches your phone's clock.
+- [ ] Criterion 14, on your phone with Wi-Fi off and the Tailscale app off, so the page comes through the public internet. Claude also checks from the PC, which is not in the Tailscale network, with `curl.exe` (the real curl, not PowerShell's `curl` alias): the link answers 200, the bare address gives the empty page, and `/meetup.db`, `/graph.html` and `/../meetup.db` answer 404. The last is sent with `--path-as-is`, because curl would otherwise drop the `/../` itself.
+- [ ] Criterion 15 holds in Telegram and the browser.
+- [ ] `sudo ss -tulpn` shows only SSH and Tailscale listening on public addresses.
+- [ ] After `sudo reboot`, the bot and the link come back by themselves, and a new Note is saved.
+- [ ] You confirm the move is done.
+
 ## Not in this plan
 
-- Scoring, reports, named meetups and the server move. The spec parks them.
-- The wording difference on time zone ("home time zone" in `CONTEXT.md`, "the machine's time zone" in the spec). The script follows the spec. It only matters at the server move.
+- Scoring, reports and named meetups. The spec parks them.
+- Backups (Phase 6, Decision 3), a firewall and SSH hardening. Only SSH needs an open port: Telegram polling and Tailscale make outgoing connections, and the page reaches the internet through Tailscale's servers. Checkpoint 6 checks what listens.
 
 ## Verification
 
