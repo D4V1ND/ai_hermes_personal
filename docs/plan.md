@@ -114,12 +114,18 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 | 2.1 | Read the Hermes skill documentation again, then write `skill/SKILL.md` with the capture section only |
 | 2.2 | Copy `skill/` into Hermes's skills folder |
 
-Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written. After every change to `skill/`, refresh the copy, and before every Telegram test check that Hermes has not edited it:
+Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written.
+
+Locked on 19 Dec 2026. The review rewrote the copy twice more (0.4.1, 0.5.1), each time dropping the web-search warnings, so the copy's files are now read-only. Hermes's file writer is refused on a read-only file and the file stays as it was; the review keeps working for Hermes's memory and its other skills. After every change to `skill/`, refresh the copy this way, and before every Telegram test check that it still matches:
 
 ```powershell
+attrib -R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 robocopy skill "$env:LOCALAPPDATA\hermes\skills\meetup" /MIR /XD __pycache__
+attrib +R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL.md"
 ```
+
+Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026). With the default `interrupt`, a message sent before Hermes finished the last one stopped that turn: its reply was lost, and a Note not yet saved could be lost too. With `queue`, each message waits for its own turn.
 
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
 - [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
@@ -156,9 +162,17 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 4.1 | Add the edit section to `SKILL.md`: find "that" Note with `recent`, then run `correct`, `rename`, `merge` or `delete`, and answer with old → new |
 
 **Checkpoint 4**
-- [ ] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
-- [ ] Rename, merge and delete each work once by chat.
-- [ ] You confirm before Phase 5 starts.
+- [x] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
+  Tested in Telegram on 18 and 19 Dec 2026 with skill 0.5.0. Voice is not set up yet, so the wrong transcript was typed:
+  - "Land Graph habdles agent loops well", then "That's LangGraph". Hermes had already linked Land Graph to LangGraph, so no junk Term was made. The correction saved "LangGraph habdles agent loops well": only the wrong words changed. Its reply was lost because the next message stopped the turn (busy mode was still `interrupt`, see task 2.2).
+  - Sent as a reply to "The Quorvexa toolkit looks interesting": "That's CrewAI". Reply: `Changed. "Quorvexa" → "CrewAI". Now linked to CrewAI. Removed Quorvexa.` The junk Term Quorvexa is gone.
+  - Before Telegram: nine simulated runs against example data, all right, and two spec reviews whose ten fixes are in.
+- [x] Rename, merge and delete each work once by chat.
+  - Merge: "CrewSI and CrewAI are the same, keep CrewAI" gave `Merged. "CrewSI" → "CrewAI".` The 2b junk Term CrewSI is gone, and its Note now reads "We compared LangGraph and CrewAI".
+  - Rename: "Rename zentrivo to Zentrivo" gave `Renamed. "zentrivo" → "Zentrivo". Lookup failed.` The Term and its Note text were renamed.
+  - Delete, sent as replies: `Deleted. "Ohh sorry its CrewAI".` (the 2b gap) and `Deleted. "Hi".` A first try without Telegram's Reply reached Hermes with no reply attached. Without one, "that" means the newest Note.
+  - In queue mode, two messages sent back to back each got their own reply.
+- [x] You confirm before Phase 5 starts. Confirmed 19 Dec 2026.
 
 ## Phase 5: `graph-view`
 
