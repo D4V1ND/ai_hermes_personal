@@ -172,7 +172,7 @@ Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026
   - Rename: "Rename zentrivo to Zentrivo" gave `Renamed. "zentrivo" → "Zentrivo". Lookup failed.` The Term and its Note text were renamed.
   - Delete, sent as replies: `Deleted. "Ohh sorry its CrewAI".` (the 2b gap) and `Deleted. "Hi".` A first try without Telegram's Reply reached Hermes with no reply attached. Without one, "that" means the newest Note.
   - In queue mode, two messages sent back to back each got their own reply.
-- [ ] You confirm before Phase 5 starts.
+- [x] You confirm before Phase 5 starts. Confirmed 19 Dec 2026.
 
 ## Phase 5: `graph-view`
 
