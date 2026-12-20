@@ -51,11 +51,12 @@ Rules:
 
 ### Lookup in Telegram
 
-I ask for a Day in my own words ("notes from 12 Nov", "what did I note yesterday"). Hermes answers with that Day's Timeline as text:
+I ask for a Day in my own words ("notes from 12 Nov", "what did I note yesterday"). Hermes answers with that Day's Timeline as text, with a blank line between Notes:
 
 > **12 Nov**
 > 18:42 LangGraph
 > → LangGraph: a library for building AI agents as step-by-step graphs. Also on 3 Dec.
+>
 > 19:05 MCP for tool calling
 > → MCP: a standard way for AI models to call outside tools. Only on this Day so far.
 
@@ -65,7 +66,9 @@ A Day with no Notes gets the answer "No Notes on 12 Nov."
 
 "That" means the Note I replied to in Telegram, or else my most recent Note. Edits apply straight away with no confirmation, and the reply shows the old and new wording:
 
-> Changed. "Land Graph" → "LangGraph". Now linked to LangGraph (also on 12 Nov).
+> Changed. "Land Graph" → "LangGraph". Now linked to LangGraph (also on 12 Nov). Removed Land Graph.
+
+The last part names any Term the edit left without Notes, which is removed.
 
 | I say | Operation | Effect |
 |---|---|---|
@@ -79,17 +82,17 @@ After any edit, a Term that no Note points to is removed.
 ### Graph View
 
 - A single HTML file, written into the data folder and rewritten after every change. I open it in a browser on the PC.
-- The picture is 3D. Every Day is one dot (orange, larger) and every Term is one dot (smaller, in the text colour: white on the dark theme, black on the light one). A line joins a Term to each Day it came up on. The dots arrange themselves. I can turn the picture, zoom, and drag a dot.
-- Each dot has a name tag with the legend's key (a square for a Day, a circle for a Term) and a catalogue number: D01, D02 and so on for Days in date order, T01, T02 and so on for Terms in the order they first came up.
+- The picture is 3D, and the dots sit in a spiral galaxy that the page draws itself. Every Day is one larger star, white-hot with a gold glow, that grows with its number of Notes. Every Term is one smaller star, tinted from ice blue to violet, that grows with the number of Days it came up on. A line joins a Term to each Day it came up on. The dots arrange themselves. I can turn the picture, zoom, and drag a dot.
+- Each dot has a name tag with the legend's key (a square for a Day, a circle for a Term) and a catalogue number: D01, D02 and so on for Days in date order, T01, T02 and so on for Terms in the order they first came up. Where two name tags would cover each other, the less important one hides until there is room (the selected dot comes first, then the dots joined to it, then Days).
 - The page opens on the Index, a list of every Day and Term. Clicking a dot, its name tag or its line in the Index shows that entry. A Day shows its Timeline, as in the Telegram answer. A Term shows its description and the Notes it came up in. Clicking empty space, pressing Escape or clicking "Index" goes back.
-- What the page shows follows the approved example page ("Graph View Example"): the picture, a legend, the counts, and a panel for the clicked dot. How it looks does not. The page has its own design, set like a printed index: black and white with orange as the only colour, the picture on the left and the panel on the right (below the picture on a phone). The dark and the light theme follow the PC's setting, and a button switches between them.
+- What the page shows follows the approved example page ("Graph View Example"): the picture, a legend, the counts, and a panel for the clicked dot. How it looks does not. The page has its own design: a night sky that looks like a telescope picture (plan, Decision 5), with the picture on the left and the panel on the right (below the picture on a phone). The light theme is the same sky as a printed star chart: ink dots on paper, ochre for a Day, no glow. The dark and the light theme follow the PC's setting, and a button switches between them.
 - The page only shows. Nothing I do on it is saved. Changes are made by chat (see Edit).
 
 ## Tech Stack
 
 - Python 3, standard library only (`sqlite3`, `argparse`, `json`, `datetime`, `unittest`). No packages to install.
 - SQLite, one file. Three tables: `notes` (id, saved_at, day, kind, text), `terms` (id, name, description), `note_terms` (note_id, term_id).
-- Graph View: one HTML file with the data embedded, plus one graph-drawing JavaScript library loaded from a CDN. The library is chosen in the plan.
+- Graph View: one HTML file with the data embedded, plus one graph-drawing JavaScript library loaded from a CDN. The library is chosen in the plan. The page also loads the Geist fonts from Google Fonts. No Note text is sent, and without them the page uses the PC's own fonts.
 - Hermes, running natively on Windows, with its Telegram connection and its `local` voice transcription. It is set up outside this repository.
 
 ## Commands
@@ -174,13 +177,13 @@ By hand, in Telegram and the browser:
 ## Checked against the Hermes documentation (19 Nov 2026)
 
 1. **Connecting the script: confirmed.** A Hermes skill is a folder with a `SKILL.md` instruction file and an optional `scripts/` folder. Hermes runs a bundled script through its `terminal` tool, and `${HERMES_SKILL_DIR}` in `SKILL.md` points at the skill's own folder. So `skill/` in this repository is a Hermes skill.
-2. **Voice: confirmed.** Hermes transcribes Telegram voice messages itself and hands the text to the agent. It offers three transcription providers: `local` (faster-whisper on this machine, no key), `groq` and `openai`. This spec uses `local`, so audio never leaves the PC.
+2. **Voice: confirmed.** Hermes transcribes Telegram voice messages itself and hands the text to the agent, as the transcript in double quotes and nothing else (checked on 19 Dec 2026). It offers three transcription providers: `local` (faster-whisper on this machine, no key), `groq` and `openai`. This spec uses `local`, so audio never leaves the PC.
 3. **Windows: confirmed.** Hermes runs natively on Windows 10 and 11, without WSL.
 
-Still to settle during setup, because the documentation does not state them:
+Settled during setup, because the documentation does not state them (19 Dec 2026):
 
-- the exact folder where my own skills go on Windows (expected: `%LOCALAPPDATA%\hermes\skills\`);
-- the setting that selects the transcription provider.
+- **Skills folder:** my own skills go in `%LOCALAPPDATA%\hermes\skills\`, so this skill lives in `%LOCALAPPDATA%\hermes\skills\meetup\`. It is a copy of `skill/`, kept read-only (plan, Task 2.2).
+- **Transcription provider:** `stt.provider` in `%LOCALAPPDATA%\hermes\config.yaml`, set with `hermes config set stt.provider local`. Set this way, Hermes never falls back to a cloud provider; left out, it would try the cloud providers when `local` is missing. The `local` provider needs faster-whisper, installed with `hermes pm install --extra stt-whisper` and a gateway restart. The first voice message downloads the Whisper `base` model (about 150 MB).
 
 One assumption remains mine: the time a Note is saved is close enough to the time I sent it. If the PC is off and the message arrives later, the Note lands on the later Day.
 

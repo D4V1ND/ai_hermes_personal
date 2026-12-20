@@ -25,7 +25,7 @@ Phase 5 only needs Phase 1. If your Hermes setup is not ready when Phase 1 ends,
 2. **The real Graph View keeps what the example shows (legend, counts, click panel) around a 3D picture, in its own design.** Changed on 25 Nov 2026, after looking at what recent award-winning sites (Awwwards Sites of the Day) have in common: the page is set like a printed index. It is black and white plus one colour (orange for a Day; a Term is the text colour), with very large type against small monospace labels, a catalogue number for every dot, and the selected name printed large behind the picture. The page opens on the Index, a list of every Day and Term. It drops the two parts that only explain the example: the "Send a new Note" button and the "What is stored behind the picture" table.
 3. **"Inside this repository" is checked as "inside any git repository".** The script walks up from the data folder and refuses if it finds a `.git` folder. This still works after `skill/` is copied into Hermes's skills folder.
 4. **Term names ignore upper and lower case**, so "langgraph" cannot become a second Term next to "LangGraph". Deciding that "Lang Graph" means LangGraph stays Hermes's job, as the spec says.
-5. **The Graph View looks like a real galaxy.** Changed on 18 Dec 2026. This replaces the look in Decision 2 (the printed index) and keeps the rest of it: the Index, legend, counts, click panel, catalogue numbers and layout. The dots sit inside a spiral galaxy that turns and comes closer together with them. The galaxy is a model drawn by the page itself (about 10,000 stars and 800 soft clouds, placed once and drawn again on every frame), not a photo, so the page still needs no picture file. What makes it read as real is copied from telescope pictures such as Hubble's Whirlpool Galaxy: a cream core of old stars, two blue arms strung with star clusters and pink gas clouds, dark dust along the inner side of each arm, far more faint stars than bright ones, and four thin needles of light on the brightest stars. Two more references, picked from a board of 16 real designs, set the rest: the galaxy graph of the Obsidian plugin Vault Orrery (138 upvotes on r/ObsidianMD) and "The Network Behind the Cosmic Web" by Kim Albrecht (Bronze, Information is Beautiful Awards 2016). The dots and lines are drawn as part of that sky, not laid over it (this part was restyled with the Codex CLI, model GPT-6.3-Astra). A Day is a white-hot star with a gold bloom and needles and is no longer orange; it grows with its number of Notes. A Term is a smaller star, tinted from ice blue to violet so that not every Term looks the same (the tint has no meaning); it grows with the number of Days it came up on. A line is a thin curve of light that runs from the gold of its Day to the blue of its Term and fades in the middle. The library's own balls stay in place, invisible, only so that a click or the pointer still hits a dot. The dots are drawn gently toward the galaxy's disc and stay out of its bright core, where a name could not be read; the picture starts seen from above at an angle. The name tags are plain glowing text; a tag's frame only shows when it is pointed at, focused or selected, and a tag moves above its dot when there is no room under it. The counts and panel are set like an instrument: small monospace labels, hairlines and corner marks. The large name printed behind the picture is gone. The light theme is the same sky as a printed star chart: the galaxy's stars as ink points on paper, Days in ochre, no glow. Movement stays calm: the picture turns slowly until touched, and light runs only along the lines of the selected dot. The spec's Graph View section still names the old colours; it gets updated once branch `capture` is merged, because that branch edits the spec.
+5. **The Graph View looks like a real galaxy.** Changed on 18 Dec 2026. This replaces the look in Decision 2 (the printed index) and keeps the rest of it: the Index, legend, counts, click panel, catalogue numbers and layout. The dots sit inside a spiral galaxy that turns and comes closer together with them. The galaxy is a model drawn by the page itself (about 10,000 stars and 800 soft clouds, placed once and drawn again on every frame), not a photo, so the page still needs no picture file. What makes it read as real is copied from telescope pictures such as Hubble's Whirlpool Galaxy: a cream core of old stars, two blue arms strung with star clusters and pink gas clouds, dark dust along the inner side of each arm, far more faint stars than bright ones, and four thin needles of light on the brightest stars. Two more references, picked from a board of 16 real designs, set the rest: the galaxy graph of the Obsidian plugin Vault Orrery (138 upvotes on r/ObsidianMD) and "The Network Behind the Cosmic Web" by Kim Albrecht (Bronze, Information is Beautiful Awards 2016). The dots and lines are drawn as part of that sky, not laid over it (this part was restyled with the Codex CLI, model GPT-6.3-Astra). A Day is a white-hot star with a gold bloom and needles and is no longer orange; it grows with its number of Notes. A Term is a smaller star, tinted from ice blue to violet so that not every Term looks the same (the tint has no meaning); it grows with the number of Days it came up on. A line is a thin curve of light that runs from the gold of its Day to the blue of its Term and fades in the middle. The library's own balls stay in place, invisible, only so that a click or the pointer still hits a dot. The dots are drawn gently toward the galaxy's disc and stay out of its bright core, where a name could not be read; the picture starts seen from above at an angle. The name tags are plain glowing text; a tag's frame only shows when it is pointed at, focused or selected, and a tag moves above its dot when there is no room under it. The counts and panel are set like an instrument: small monospace labels, hairlines and corner marks. The large name printed behind the picture is gone. The light theme is the same sky as a printed star chart: the galaxy's stars as ink points on paper, Days in ochre, no glow. Movement stays calm: the picture turns slowly until touched, and light runs only along the lines of the selected dot. The spec's Graph View section was updated to match on 19 Dec 2026.
 
 ## The script's commands
 
@@ -100,7 +100,7 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 **Your setup (can start today, alongside Phase 1):**
 
 1. Install Hermes on Windows and connect the Telegram bot.
-2. Select the `local` voice transcription provider. This answers the spec's second open setup question.
+2. Select the `local` voice transcription provider. This answers the spec's second open setup question. Done on 19 Dec 2026: `hermes pm install --extra stt-whisper`, `hermes config set stt.provider local`, then `hermes gateway restart`.
 3. Set `drop_pending_on_cold_boot` to `false` (ADR 0002), so Notes sent while the PC is off are not lost.
 4. Set the data folder once:
    ```powershell
@@ -115,12 +115,18 @@ Tests use an in-memory SQLite database. Functions take the database connection a
 | 2.1 | Read the Hermes skill documentation again, then write `skill/SKILL.md` with the capture section only |
 | 2.2 | Copy `skill/` into Hermes's skills folder |
 
-Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written. After every change to `skill/`, refresh the copy, and before every Telegram test check that Hermes has not edited it:
+Changed on 18 Dec 2026 from a link to a copy. After every chat, Hermes's background review may rewrite the skills it used, and through the link it rewrote `skill/SKILL.md` in this repository (0.3.0 to 0.3.1, right after the 2b test). With a copy, the repository stays as written.
+
+Locked on 19 Dec 2026. The review rewrote the copy twice more (0.4.1, 0.5.1), each time dropping the web-search warnings, so the copy's files are now read-only. Hermes's file writer is refused on a read-only file and the file stays as it was; the review keeps working for Hermes's memory and its other skills. After every change to `skill/`, refresh the copy this way, and before every Telegram test check that it still matches:
 
 ```powershell
+attrib -R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 robocopy skill "$env:LOCALAPPDATA\hermes\skills\meetup" /MIR /XD __pycache__
+attrib +R "$env:LOCALAPPDATA\hermes\skills\meetup\*" /S
 git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL.md"
 ```
+
+Hermes's busy mode is `queue` (set with `/busy queue` in Telegram on 18 Dec 2026). With the default `interrupt`, a message sent before Hermes finished the last one stopped that turn: its reply was lost, and a Note not yet saved could be lost too. With `queue`, each message waits for its own turn.
 
 **Checkpoint 2a: the connection** (the smallest possible check, done first on purpose)
 - [x] In Telegram, Hermes runs `meetup.py terms` and reports the result. If this fails, we fix it before writing more instructions.
@@ -133,7 +139,10 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
   "The Quorvexa toolkit looks interesting" (a made-up name) was saved without a description and answered "lookup failed".
   Hermes searches with OpenAI's built-in web search (the `openai-native` backend), which runs on OpenAI's side and leaves no tool call in Hermes's history. The proof is in `%LOCALAPPDATA%\hermes\logs\agent.log`: the Quorvexa call read about 8,200 more input tokens than its neighbours and took 10.3 s, the same pattern as the 5 Dec test searches, while a call without search reads no extra and takes about 2 s.
 - [x] You confirm before Phase 3 starts. (Confirmed 18 Dec 2026.)
-- [ ] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+- [x] The checks above pass again on skill 0.3.2. The test ran on 0.3.0; Hermes then rewrote it to 0.3.1. 0.3.2 keeps Hermes's new rules (voice failures, exact text, matching search results, adoption statements are Notes) and puts back the web lookup warnings it removed.
+  Re-run on 18 Dec 2026 with skill 0.4.0, which holds 0.3.2's capture section unchanged: a text ("Saved. LangGraph already existed. CrewSI, new Term, lookup failed."), the link and "Model Context Protocol …" ("MCP already existed, also on 4 Dec.") and "The zentrivo framework looks promising" ("Saved. zentrivo, new Term, lookup failed."). The CrewSI and zentrivo calls each read about 8,000 extra tokens and took 11 s, so the web lookup ran.
+  Known gap until Phase 4: "Ohh sorry its CrewAI" after the CrewSI typo is saved as a new Note, and the junk Term CrewSI stays.
+  Hermes's background review rewrote its copy twice during this test (0.4.1: web warnings removed again, corrections saved as Notes, blank lines between Notes). The copy was reset to 0.4.0; the repository was not touched.
 
 ## Phase 3: `lookup`
 
@@ -141,10 +150,11 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 |---|---|
 | 3.1 | Add the lookup section to `SKILL.md`: turn "notes from 12 Nov" or "yesterday" into a date, run `day`, answer in the spec's format |
 
-**Checkpoint 3**
-- [ ] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
-- [ ] A Day without Notes answers "No Notes on …".
-- [ ] You confirm before Phase 4 starts.
+**Checkpoint 3** (tested in Telegram on 18 Dec 2026, skill 0.4.0)
+- [x] "notes from 12 Nov" returns the Timeline in the spec's format (Criterion 11).
+  "Notes from 4 dec" and "What did I note today" returned the right Notes, Terms, descriptions, "Also on" and "Only on this Day so far." lines, and "no description yet" for Zorblax, in the right order. Hermes put a blank line between Notes; you chose to keep it, so the spec and skill 0.4.2 now ask for it. The `**` date is bold in Telegram: Hermes's Telegram adapter turns standard Markdown into Telegram's MarkdownV2, and the log shows no plain-text fallback for that reply.
+- [x] A Day without Notes answers "No Notes on …". ("Notes from 1 dec" → "No Notes on 1 Dec.")
+- [x] You confirm before Phase 4 starts. (Confirmed 18 Dec 2026.)
 
 ## Phase 4: `edit`
 
@@ -153,9 +163,17 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 4.1 | Add the edit section to `SKILL.md`: find "that" Note with `recent`, then run `correct`, `rename`, `merge` or `delete`, and answer with old → new |
 
 **Checkpoint 4**
-- [ ] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
-- [ ] Rename, merge and delete each work once by chat.
-- [ ] You confirm before Phase 5 starts.
+- [x] "that's LangGraph" after a wrong transcript answers with old → new, and the junk Term is gone (Criterion 12).
+  Tested in Telegram on 18 and 19 Dec 2026 with skill 0.5.0. Voice is not set up yet, so the wrong transcript was typed:
+  - "Land Graph habdles agent loops well", then "That's LangGraph". Hermes had already linked Land Graph to LangGraph, so no junk Term was made. The correction saved "LangGraph habdles agent loops well": only the wrong words changed. Its reply was lost because the next message stopped the turn (busy mode was still `interrupt`, see task 2.2).
+  - Sent as a reply to "The Quorvexa toolkit looks interesting": "That's CrewAI". Reply: `Changed. "Quorvexa" → "CrewAI". Now linked to CrewAI. Removed Quorvexa.` The junk Term Quorvexa is gone.
+  - Before Telegram: nine simulated runs against example data, all right, and two spec reviews whose ten fixes are in.
+- [x] Rename, merge and delete each work once by chat.
+  - Merge: "CrewSI and CrewAI are the same, keep CrewAI" gave `Merged. "CrewSI" → "CrewAI".` The 2b junk Term CrewSI is gone, and its Note now reads "We compared LangGraph and CrewAI".
+  - Rename: "Rename zentrivo to Zentrivo" gave `Renamed. "zentrivo" → "Zentrivo". Lookup failed.` The Term and its Note text were renamed.
+  - Delete, sent as replies: `Deleted. "Ohh sorry its CrewAI".` (the 2b gap) and `Deleted. "Hi".` A first try without Telegram's Reply reached Hermes with no reply attached. Without one, "that" means the newest Note.
+  - In queue mode, two messages sent back to back each got their own reply.
+- [x] You confirm before Phase 5 starts. Confirmed 19 Dec 2026.
 
 ## Phase 5: `graph-view`
 
@@ -166,17 +184,34 @@ git diff --no-index skill\SKILL.md "$env:LOCALAPPDATA\hermes\skills\meetup\SKILL
 | 5.3 | Load the example data with `save --at …` into a throwaway folder and generate the page |
 
 **Checkpoint 5**
-- [ ] All tests still pass.
-- [ ] The page for the example data shows four dots and three lines, and clicking each dot shows the right panel (Criterion 13).
-- [ ] The page looks right on the PC and on a phone, in the dark and the light theme. You judge this.
-- [ ] After a new Note in Telegram, the page shows it when reloaded.
+- [x] All tests still pass (31, on 19 Dec 2026, with the galaxy look from PR #5 merged onto the Phase 4 work).
+- [x] The page for the example data shows four dots and three lines, and clicking each dot shows the right panel (Criterion 13).
+  - Checked on 19 Dec 2026 in a browser. The example data was loaded with `save --at`: "LangGraph" on 12 Nov, then "MCP for tool calling" and the voice Note "Lang Graph" on 3 Dec. The counts read 02 Days, 02 Terms, 03 lines.
+  - Each of the four dots opens the right panel, whether clicked in the picture or by its name tag: the Timeline for each Day, and the description and Notes for each Term.
+  - A page with no Notes says "No Notes yet". A page built from a copy of the real data (2 Days, 5 Terms, 7 lines) is also right, and the browser showed no console errors.
+  - Two independent reviews, one against the spec and one with awkward data, led to four fixes in the page. The button's theme choice is no longer saved, so every reload follows the PC's setting again, as the spec says. A Day now keeps growing up to about 60 Notes, where before it stopped at 5. Long names wrap in the panel, and line breaks in a Note are kept.
+  - Two edge cases are left as they are, because Hermes picks the Term names. A carriage return inside a Term name breaks clicking that Term in the panel, and capitals are matched without regard to case only for A to Z, so "Über" and "über" are two Terms.
+- [x] The page looks right on the PC and on a phone, in the dark and the light theme. You judge this. You judged your own page on 19 Dec 2026, rebuilt from the real data (3 Days, 7 Terms, 9 lines), after seeing screenshots of the example data on PC and phone in both themes.
+- [x] After a new Note in Telegram, the page shows it when reloaded.
+  - On 19 Dec 2026, "RAG still beats fine-tuning for our docs" got `Saved. RAG, new Term. Fine-tuning, new Term.` The save rebuilt `graph.html` with the galaxy look from Hermes's locked copy. The page now holds 3 Days (19 Dec is new), 7 Terms and 9 lines.
+  - A first try never reached Hermes. At 11:04 its Telegram connection timed out for about a minute, and no message arrived until the second try at 11:46.
 
 ## Final checkpoint: first version done
 
-- [ ] All 13 Success Criteria hold on your Windows PC.
-- [ ] The two open setup questions in the spec are answered and written into the spec.
-- [ ] No Notes, database, keys or tokens are in the repository.
-- [ ] You decide whether to merge `first-version` into `main` and push.
+- [x] All 13 Success Criteria hold on your Windows PC. Checked on 19 Dec 2026, with skill 0.5.4 and 32 tests.
+  - Criteria 1 to 8 pass as automated tests. An independent audit opened each test and confirmed that it asserts the criterion's exact wording. For Criterion 4, the audit found that a corrected text was gone from every query but could stay as raw bytes in the database file. `meetup.py` now turns on SQLite's `secure_delete`, and a new test reads the raw file. Edits made before this fix can still leave old bytes in the file.
+  - Criterion 9, voice: local speech-to-text was installed with `hermes pm install --extra stt-whisper`, `stt.provider` was set to `local` and the gateway was restarted. The first voice test was saved as a text Note with the quote marks kept, because Hermes hands a transcript over as `"<transcript>"` and nothing else. Skill 0.5.3 saves it as `voice`, without the quotes. The retest "Identity AI makes typed agents easy." (Whisper misheard "Pydantic") was saved as a voice Note, got a one-line answer, and showed in the Timeline. Hermes tried the graphics card first and fell back to the processor by itself, because the CUDA library is missing.
+  - Criterion 10, re-run on the current skill: "Model Context Protocol is next" got `MCP already existed, also on 4 Dec and 18 Dec.`
+  - Criterion 11, re-run: "Notes from today" returned the Timeline in the spec's format, including the voice Note.
+  - Criterion 12, with real voice transcripts: three corrections each answered old → new and removed the junk Term. The first two were spoken and misheard again ("Pidentic A-R", "FIDENTIC A-I"). The typed one ended it: `Changed. "FIDENTIC A-I" → "Pydantic AI". Now linked to Pydantic AI (new Term). Removed FIDENTIC A-I.` Whisper's `base` model struggles with this name, so names like it are easier to correct by typing.
+  - Deleting by Reply on a voice message worked, but the reply carries the audio, not its text. The agent spent 139 s working out how to transcribe it and downloaded a second speech model. Skill 0.5.4 gives it one command that uses Hermes's own model (about 3 s); that path has not run live yet.
+  - In the same turn, Hermes's agent tried to rewrite the skill. The read-only lock refused, which is the first live test of the lock.
+  - Criterion 13 was checked in Checkpoint 5.
+- [x] The two open setup questions in the spec are answered and written into the spec: the skills folder and `stt.provider`.
+- [x] No Notes, database, keys or tokens are in the repository. An audit checked all commits on every branch, including GitHub's, plus the PR descriptions. No database file, key, token, chat id or Windows user id was ever committed.
+  - The repository is public. The plan quotes the test messages you sent as evidence, and so do some PR descriptions. You chose to keep them, because they are made-up test sentences.
+  - The skill's correct and delete examples used a real Note's text and id. Skill 0.5.2 uses a made-up one, so a copied example cannot touch real data.
+- [ ] You decide whether to merge into `main`. PRs #4, #6 and #7 were merged into their stacked branches (`capture`, `lookup`, `edit`), so `main` still lacks Phases 3 to 5. The final checkpoint PR brings all of it to `main`.
 
 ## Not in this plan
 
