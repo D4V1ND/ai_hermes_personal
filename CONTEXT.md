@@ -29,7 +29,7 @@ All my Terms across every Day, each linked to the Notes that mention it. There i
 _Avoid_: memory, timed memory, network
 
 **Graph View**:
-The page that draws the Knowledge Graph in the style of Obsidian's graph. Every Day is one dot and every Term is one dot, with a line wherever a Term came up on a Day. Clicking a Day shows its Timeline; clicking a Term shows its description and its Days.
+The page that draws the Knowledge Graph in the style of Obsidian's graph. Every Day is one dot and every Term is one dot, with a line wherever a Term came up on a Day. Clicking a Day shows its Timeline; clicking a Term shows its description and its Days. Anyone I give its link to can open it; nobody can find it without the link.
 _Avoid_: dashboard, map, visualisation
 
 ### Judging a Note
