@@ -258,6 +258,13 @@ Tailscale (used in 6b) is a service that joins your devices into a private netwo
 | 6a.5 | Claude, you paste and sign in | Hermes, as `hermes`: the installer with `--non-interactive`, which starts no gateway yet, then `hermes pm install --extra stt-whisper`. The settings below. You paste `TELEGRAM_ALLOWED_USERS` into `.env` (the bot token comes later, in 6a.6), then sign in with `hermes auth add openai-codex` and type the code it shows on your phone. Claude's one-off SSH commands call `~/.local/bin/hermes` by its full path, because a one-off command does not read the shell setup that puts it on the PATH |
 | 6a.6 | Claude, you watch | Switch-over, in this order. On the PC: close every Hermes window (chat, terminal interface, desktop app), take `TELEGRAM_BOT_TOKEN` out of Hermes's `.env`, run `hermes gateway stop` and `hermes gateway uninstall`, and check that `schtasks /Query /TN Hermes_Gateway` fails and the process check below finds nothing. Only then, on the VPS: you paste `TELEGRAM_BOT_TOKEN` into Hermes's `.env`, and Claude runs `hermes gateway install`, which sets Hermes up as a background service of the `hermes` user. Until the token is there, no Hermes window on the VPS can start a bot by accident. Messages sent in between are kept, because `drop_pending_on_cold_boot` is `false` |
 
+**Progress on 20 Dec 2026:** 6a.1 to 6a.5 are done; 6a.6 and Checkpoint 6a are next. The PC's bot still answers, and the VPS has no bot token yet, so only the PC polls.
+- 6a.1: skill 0.6.0.
+- 6a.3: `rsync` installed. The user `hermes` exists with no password and no sudo, its home folder is private, linger is on, and the `meetup-hermes` alias logs in as it. `/opt/meetup-skills` belongs to your user.
+- 6a.4: the clone is on this phase's branch, and all 32 tests pass with Debian's Python 3.13. After the deploy, `hermes` was refused when creating, renaming and changing files in `/opt/meetup-skills/meetup`.
+- 6a.5: Hermes 1.0.8, installed with `--non-interactive`. Its optional desktop-control tool, `cua-driver`, failed to install; a server has no screen, so it is not needed. `stt-whisper` is installed, and the Whisper `small` model (484 MB) was downloaded ahead of the first voice Note. The settings below were set and read back, and Hermes lists `meetup` as an external, enabled skill. `TELEGRAM_ALLOWED_USERS` was copied from the PC's `.env`; it is an id, not a secret. The OpenAI sign-in with a device code worked, and a one-shot test (`hermes -z`) answered in 27 s.
+- For 6a.6: a one-shot `hermes` command starts a temporary gateway that stops by itself after 10 idle minutes. Run `hermes gateway stop` on the VPS before pasting the bot token, so no such gateway is running when the token arrives.
+
 The SSH key (6a.2), for a PC that has none on the VPS yet, in PowerShell. The first line makes a key only if the PC has none; press Enter at its passphrase prompt, or load a key that has one into Windows' key agent as above. The second appends the PC's public key to the VPS user's list of allowed keys:
 
 ```powershell
@@ -265,7 +272,7 @@ if (-not (Test-Path "$env:USERPROFILE\.ssh\id_ed25519.pub")) { ssh-keygen -t ed2
 Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub" | ssh <your user>@<VPS address> "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
 ```
 
-Hermes's settings on the VPS (6a.5). Single values are set with `hermes config set`. Two are edited by hand: the channel prompt, because its key is the chat's id, and `skills.external_dirs`, because `hermes config set` would store a list as one string. `/opt/meetup-skills` is the parent folder; Hermes looks inside it for skill folders:
+Hermes's settings on the VPS (6a.5), all set with `hermes config set`. It stores list and mapping values as real YAML (checked on 20 Dec 2026), so the channel prompt and `skills.external_dirs` need no hand edits. `/opt/meetup-skills` is the parent folder; Hermes looks inside it for skill folders:
 
 ```yaml
 model:
