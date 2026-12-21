@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,7 @@
    Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64.
    Colours use light-dark(), which needs a browser from 2024 or later. */
 :root {
-  color-scheme: dark light;   /* follows the PC; the button in the top bar overrides it */
+  color-scheme: dark;   /* the default; the button in the top bar switches it */
   --bg: light-dark(#efeee9, #04060a);
   --ink: light-dark(#14181a, #eef3f5);
   --muted: light-dark(#5f6563, #8b989d);
@@ -472,9 +472,9 @@ h2:focus { outline: none; }
   });
   panel.addEventListener('mouseleave', function () { hot(null); });
 
-  // ---- Light and dark: the PC's setting, unless the button was used ----
-  var themeButton = document.getElementById('theme'), darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  function dark() { return root.dataset.theme ? root.dataset.theme === 'dark' : darkQuery.matches; }
+  // ---- Light and dark: starts dark, the button switches ----
+  var themeButton = document.getElementById('theme');
+  function dark() { return root.dataset.theme === 'dark'; }
   function theme() {
     themeButton.textContent = dark() ? 'Light' : 'Dark';
     themeButton.setAttribute('aria-label', 'Switch to the ' + (dark() ? 'light' : 'dark') + ' theme');
@@ -484,7 +484,6 @@ h2:focus { outline: none; }
     root.dataset.theme = dark() ? 'light' : 'dark';
     theme();
   });
-  darkQuery.addEventListener('change', theme);
   theme();
 
   if (window.matchMedia('(pointer: coarse)').matches) {
