@@ -320,6 +320,29 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(Path(result["graph"]), page.resolve())
         self.assertTrue(page.exists())
 
+    def test_new_link_replaces_the_old_one_and_the_page_stays_current(self) -> None:
+        site = Path(self.folder) / "site"
+        with mock.patch.dict(os.environ, {"MEETUP_SITE_URL": "https://vps.example.ts.net"}):
+            code, output = self.run_script("link")
+            self.assertEqual((code, output["error"]), (1, 'No graph link yet. Say "new graph link" to make one.'))
+
+            _, first = self.run_script("new-link")
+            self.assertRegex(first["link"], r"^https://vps\.example\.ts\.net/[0-9a-f]{32}\.html$")
+            self.assertFalse(first["replaced"])
+            self.assertEqual(self.run_script("link"), (0, {"link": first["link"]}))
+            self.run_script("save", "--text", "Zanzibar")
+            old = site / first["link"].rsplit("/", 1)[1]
+            self.assertIn("Zanzibar", old.read_text(encoding="utf-8"))
+
+            _, second = self.run_script("new-link")
+            new = site / second["link"].rsplit("/", 1)[1]
+            self.assertTrue(second["replaced"])
+            self.assertFalse(old.exists())
+            self.assertIn("Zanzibar", new.read_text(encoding="utf-8"))
+            self.assertEqual({page.name for page in site.iterdir()}, {"index.html", new.name})
+            self.assertEqual((site / "index.html").read_bytes(), b"")
+            self.assertFalse((Path(self.folder) / "graph.tmp").exists())
+
 
 class GraphViewTest(StoreTest):
     def setUp(self) -> None:

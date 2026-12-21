@@ -1,7 +1,7 @@
 ---
 name: meetup
-description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), corrects or changes a Note or Term ("that's LangGraph", "sorry, it's CrewAI", "rename X to Y", "X and Y are the same", "delete that Note"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.6.0
+description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), corrects or changes a Note or Term ("that's LangGraph", "sorry, it's CrewAI", "rename X to Y", "X and Y are the same", "delete that Note"), asks about their Notes or Terms, says "look up X again", asks for the link to the graph ("graph link", "new graph link"), or asks to run meetup.py.
+version: 0.7.0
 ---
 
 # Meetup notes
@@ -18,7 +18,7 @@ If the script stops with an error, tell the user the error text exactly. Do not 
 
 ## Capture a Note
 
-Every message is a Note unless it is a question or a request to you. Capture statements about adoption or interest as Notes; do not answer them as discussion prompts or research whether the user's claim is true. Asking for a Day's Notes, even as short as "notes from 12 Nov", is a request: follow "Show a Day's Notes" and save nothing. A correction or change, even as short as "that's LangGraph" or "sorry, it's CrewAI", is a request too, and so are "rename X to Y", "X and Y are the same" (when they are two names of one Term) and "delete that Note": follow "Edit by chat" and save nothing. Save every Note; never drop one. Do steps 1 to 4 first, then save once. The only script commands for a capture are `terms` and then `save`; any needed web lookup belongs between them. Do not read the script, and after saving do not run `describe`, `terms` or anything else. Just reply.
+Every message is a Note unless it is a question or a request to you. Capture statements about adoption or interest as Notes; do not answer them as discussion prompts or research whether the user's claim is true. Asking for a Day's Notes, even as short as "notes from 12 Nov", is a request: follow "Show a Day's Notes" and save nothing. A correction or change, even as short as "that's LangGraph" or "sorry, it's CrewAI", is a request too, and so are "rename X to Y", "X and Y are the same" (when they are two names of one Term) and "delete that Note": follow "Edit by chat" and save nothing. "graph link" and "new graph link" are requests as well: follow "Share the graph" and save nothing. Save every Note; never drop one. Do steps 1 to 4 first, then save once. The only script commands for a capture are `terms` and then `save`; any needed web lookup belongs between them. Do not read the script, and after saving do not run `describe`, `terms` or anything else. Just reply.
 
 1. **Kind and text.**
    - If the message reports that a voice message could not be transcribed or was empty, save nothing and ask the user to resend it or type the Note. Do not save the failure notice or audio path as a Note; neither contains the intended words.
@@ -158,6 +158,23 @@ When the user says "look up LangGraph again", search the web for it, then run:
     python "${HERMES_SKILL_DIR}/scripts/meetup.py" describe 'LangGraph' 'A library for building stateful agent workflows as graphs.'
 
 Reply with exactly one line and nothing else: `LangGraph: <the description>`. If the search finds nothing, change nothing and reply exactly `No description found for LangGraph.` That line is the whole reply: no explanation of what the search found, no sources, no links.
+
+## Share the graph
+
+The Graph View is a web page at a secret link. Anyone who has the link can open it.
+
+- "graph link", or any question for the current link: run `link`. It changes nothing.
+
+      python "${HERMES_SKILL_DIR}/scripts/meetup.py" link
+
+  Reply `Graph link: <link>`
+- "new graph link", or a clear request to change or replace the link: run `new-link` once. The old link stops working at once, so never run it for anything else.
+
+      python "${HERMES_SKILL_DIR}/scripts/meetup.py" new-link
+
+  Reply `New link: <link>. The old link no longer works.` When the output says `"replaced": false`, there was no old link: reply only `New link: <link>`
+
+Copy the link exactly as printed. When the output is an `error`, reply with its text exactly.
 
 ## List the Terms
 

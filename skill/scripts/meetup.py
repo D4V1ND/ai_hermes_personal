@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import re
+import secrets
 import sqlite3
 import sys
 from datetime import date, datetime, timedelta
@@ -271,7 +272,10 @@ def rename_term(db: sqlite3.Connection, old: str, new: str, description: str | N
 
 
 def write_graph(db: sqlite3.Connection, folder: Path) -> Path:
-    """Write the Graph View, one web page showing every Day and Term, into the data folder."""
+    """Write the Graph View, one web page showing every Day and Term, into the data folder.
+
+    Once a link exists, the published page is rewritten too.
+    """
     notes = [
         {"day": note["day"], "time": note["time"], "text": note["text"], "terms": note["terms"]}
         for note in reversed(recent_notes(db, limit=-1))  # -1: no limit; reversed: oldest first
@@ -281,8 +285,46 @@ def write_graph(db: sqlite3.Connection, folder: Path) -> Path:
     embedded = json.dumps(data).replace("<", "\\u003c")
     template = Path(__file__).with_name("graph_template.html").read_text(encoding="utf-8")
     page = folder / "graph.html"
-    page.write_text(template.replace("__DATA__", embedded), encoding="utf-8")
+    for target in filter(None, (page, published_page(folder))):
+        # Written next to the database, which is not served, then swapped in: a visitor never gets half a page.
+        unfinished = folder / "graph.tmp"
+        unfinished.write_text(template.replace("__DATA__", embedded), encoding="utf-8")
+        os.replace(unfinished, target)
     return page
+
+
+def published_page(folder: Path) -> Path | None:
+    """The page under its secret name in site/, the only folder that is served (ADR 0003)."""
+    return next((page for page in (folder / "site").glob("*.html") if page.name != "index.html"), None)
+
+
+def site_url() -> str:
+    url = os.environ.get("MEETUP_SITE_URL")
+    if not url:
+        raise ValueError("MEETUP_SITE_URL is not set. It must give the published page's address.")
+    return url.rstrip("/")
+
+
+def graph_link(folder: Path) -> dict:
+    page = published_page(folder)
+    if page is None:
+        raise LookupError('No graph link yet. Say "new graph link" to make one.')
+    return {"link": f"{site_url()}/{page.name}"}
+
+
+def new_graph_link(folder: Path) -> dict:
+    """Give the published page a new random name, so the old link stops working. main() then writes the page."""
+    url = site_url()
+    site = folder / "site"
+    site.mkdir(exist_ok=True)
+    (site / "index.html").touch()  # empty; without it, Tailscale would list the folder's files
+    old = published_page(folder)
+    page = site / f"{secrets.token_hex(16)}.html"
+    if old:
+        old.rename(page)
+    else:
+        page.touch()
+    return {"link": f"{url}/{page.name}", "replaced": old is not None}
 
 
 def check_data_folder(folder: Path) -> Path:
@@ -353,11 +395,13 @@ def build_parser() -> argparse.ArgumentParser:
     delete.add_argument("note_id", type=int)
 
     add("graph", "Write the Graph View page into the data folder.")
+    add("link", "Show the Graph View's secret link.")
+    add("new-link", "Give the Graph View a new secret link. The old one stops working.")
 
     return parser
 
 
-def run(db: sqlite3.Connection, args: argparse.Namespace) -> object:
+def run(db: sqlite3.Connection, args: argparse.Namespace, folder: Path) -> object:
     """Carry out one command and return what to print."""
     match args.command:
         case "terms":
@@ -380,6 +424,11 @@ def run(db: sqlite3.Connection, args: argparse.Namespace) -> object:
             return delete_note(db, args.note_id)
         case "graph":
             return {}  # main() writes the page after every command that changes something
+        case "link":
+            return graph_link(folder)
+        case "new-link":
+            db.execute("BEGIN IMMEDIATE")  # no page is written meanwhile, or the old link could come back
+            return new_graph_link(folder)
     raise ValueError(f"Unknown command {args.command!r}.")
 
 
@@ -390,11 +439,13 @@ def main(argv: list[str] | None = None) -> int:
         db = connect(folder / "meetup.db")
         try:
             with db:  # one command is one transaction: all of it is saved, or none
-                result = run(db, args)
-            if args.command not in ("terms", "day", "recent"):  # those three only read
+                result = run(db, args, folder)
+            if args.command not in ("terms", "day", "recent", "link"):  # those only read
                 try:
-                    result["graph"] = str(write_graph(db, folder))
-                except OSError as error:
+                    with db:
+                        db.execute("BEGIN IMMEDIATE")  # one page write at a time, and none while the link changes
+                        result["graph"] = str(write_graph(db, folder))
+                except (OSError, sqlite3.Error) as error:
                     # The change is already saved. Say so, or Hermes would save the Note twice.
                     result["graph_error"] = f"Saved, but the Graph View was not written: {error}"
         finally:
