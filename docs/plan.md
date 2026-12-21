@@ -259,7 +259,7 @@ Tailscale (used in 6b) is a service that joins your devices into a private netwo
 | 6a.5 | Claude, you paste and sign in | Hermes, as `hermes`: the installer with `--non-interactive`, which starts no gateway yet, then `hermes pm install --extra stt-whisper`. The settings below. You paste `TELEGRAM_ALLOWED_USERS` into `.env` (the bot token comes later, in 6a.6), then sign in with `hermes auth add openai-codex` and type the code it shows on your phone. Claude's one-off SSH commands call `~/.local/bin/hermes` by its full path, because a one-off command does not read the shell setup that puts it on the PATH |
 | 6a.6 | Claude, you watch | Switch-over, in this order. On the PC: close every Hermes window (chat, terminal interface, desktop app), take `TELEGRAM_BOT_TOKEN` out of Hermes's `.env`, run `hermes gateway stop` and `hermes gateway uninstall`, and check that `schtasks /Query /TN Hermes_Gateway` fails and the process check below finds nothing. Only then, on the VPS: you paste `TELEGRAM_BOT_TOKEN` into Hermes's `.env`, and Claude runs `hermes gateway install`, which sets Hermes up as a background service of the `hermes` user. Until the token is there, no Hermes window on the VPS can start a bot by accident. Messages sent in between are kept, because `drop_pending_on_cold_boot` is `false` |
 
-**Progress on 22 Dec 2026:** 6a.1 to 6a.6 are done, and only the VPS polls. Checkpoint 6a is open only where a box below is empty.
+**Done on 22 Dec 2026:** 6a.1 to 6a.6 and Checkpoint 6a. Only the VPS polls.
 - 6a.1: skill 0.6.0.
 - 6a.3: `rsync` installed. The user `hermes` exists with no password and no sudo, its home folder is private, linger is on, and the `meetup-hermes` alias logs in as it. `/opt/meetup-skills` belongs to your user.
 - 6a.4: the clone is on this phase's branch, and all 32 tests pass with Debian's Python 3.13. After the deploy, `hermes` was refused when creating, renaming and changing files in `/opt/meetup-skills/meetup`.
@@ -268,7 +268,7 @@ Tailscale (used in 6b) is a service that joins your devices into a private netwo
 - 6a.6: the PC's gateway, its scheduled task and its token are gone. The VPS gateway runs as a service and connected to Telegram. The token went from the PC's clipboard to the VPS over SSH, without being shown.
 - Decision 10's Python: with the running gateway's `PATH`, `python` saved a Note in a throwaway database, and the skill's transcription command got a short spoken sentence right in 12 s, loading the model included.
 - Telegram tests on the VPS: Criteria 9 to 12 hold. A 5.4 s voice message took 8.5 s to transcribe and 20 s until the answer, with about 2 GB of memory still free, so `small` stays. It heard "Asian" for "agent", which a reply to the voice message corrected. "sorry, it's CrewAI" changed CrewAY to CrewAI and removed the wrong Term.
-- Reboot: Hermes connected to Telegram by itself about 30 s after boot, and the other bot came back too. It answered "notes from today" correctly; saving a new Note after the reboot is not tested yet.
+- Reboot: Hermes connected to Telegram by itself about 30 s after boot, and the other bot came back too. It answered "notes from today" correctly and saved a new Note.
 
 The skill's Python (Decision 10), after `sudo` has made `/opt/meetup-venv` and given it to your user. The first two lines run as your user, the last as `hermes`:
 
@@ -343,7 +343,7 @@ Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" | Where-Object Comma
 - [x] Criteria 9 to 12 hold in Telegram on the VPS. For voice, the gateway log shows how long `small` takes for a short message, and `free -h` shows the memory left while it runs. If it is too slow or keeps mishearing, fall back to `base` and note it here.
 - [x] The time a Note was saved, as its Day's Timeline shows it, matches your phone's clock.
 - [x] `sudo ss -tulpn` shows only SSH listening on public addresses.
-- [ ] After `sudo reboot`, the bot comes back by itself, and a new Note is saved.
+- [x] After `sudo reboot`, the bot comes back by itself, and a new Note is saved.
 - [x] You confirm before Phase 6b starts.
 
 Between 6a and 6b, the VPS rewrites the Graph View file after every Note, but nothing publishes it yet. To look at it, Claude copies it to the PC and opens it:
