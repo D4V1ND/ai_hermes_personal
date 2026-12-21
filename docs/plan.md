@@ -382,7 +382,7 @@ MEETUP_DATA=/home/hermes/meetup-data MEETUP_SITE_URL=https://<name>.<tailnet>.ts
 - [x] Criterion 14, on your phone with Wi-Fi off and the Tailscale app off, so the page comes through the public internet. Claude also checks from the PC, which is not in the Tailscale network, with `curl.exe` (the real curl, not PowerShell's `curl` alias): the link answers 200, the bare address gives the empty page, and `/meetup.db`, `/graph.html` and `/../meetup.db` answer 404. The last is sent with `--path-as-is`, because curl would otherwise drop the `/../` itself.
 - [x] Criterion 15 holds in Telegram and the browser.
 - [x] `sudo ss -tulpn` shows only SSH and Tailscale listening on public addresses.
-- [ ] After `sudo reboot`, the link comes back by itself.
+- [ ] After `sudo reboot`, the link comes back by itself. Skipped on 22 Dec 2026, so not tested. Tailscale's service is set to start at boot, and Hermes came back by itself in Checkpoint 6a. After the next reboot, open the link once.
 - [ ] You confirm the move is done.
 
 ## Not in this plan
