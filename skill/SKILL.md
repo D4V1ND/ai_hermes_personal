@@ -1,8 +1,7 @@
 ---
 name: meetup
 description: Meetup Notes. Use for every Telegram message that is a Note from a meetup (a statement or a link, not a question or a request), to save it with meetup.py. Also use when the user asks for the Notes of a Day ("notes from 12 Nov", "what did I note yesterday"), corrects or changes a Note or Term ("that's LangGraph", "sorry, it's CrewAI", "rename X to Y", "X and Y are the same", "delete that Note"), asks about their Notes or Terms, says "look up X again", or asks to run meetup.py.
-version: 0.5.4
-platforms: [windows]
+version: 0.6.0
 ---
 
 # Meetup notes
@@ -102,7 +101,7 @@ If no Note in the list fits, run `recent --n 50` once. If still none fits, ask w
 
 A reply to a voice message comes with the replied-to audio file instead of its text. Transcribe that file with the speech model Hermes already has, then pick the Note whose text matches, allowing for a word or two heard differently. Do not look for other tools or download other models:
 
-    python -c 'from faster_whisper import WhisperModel; s, _ = WhisperModel("base", device="cpu", compute_type="int8").transcribe(r"<the audio path>"); print(" ".join(x.text.strip() for x in s))'
+    python -c 'from faster_whisper import WhisperModel; s, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(r"<the audio path>"); print(" ".join(x.text.strip() for x in s))'
 
 **Names and dates.** Lists are joined like `LangGraph and MCP` or `LangGraph, MCP and RAG`. Dates are written as in "Show a Day's Notes": `12 Nov`, with the year only when it is not this year.
 
